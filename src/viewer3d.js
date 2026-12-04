@@ -1,99 +1,329 @@
-// Interactive Three.js 3D viewer for City of Towers in Blender.
-// Supports Orbit and eye-level Walk street mode along the city avenues, Day and Dusk lighting,
-// clickable maker plaques, open plot lot outlines with height-band wireframes, and replay visibility.
+// Interactive Three.js portal-to-portal architectural corridor viewer for The Infinite Exquisite Corpse.
+// Stitches chambers end-to-end along -Z with calibrated portal junction frames, PMREM vault reflections,
+// warm amber archway sconce lighting, receding wireframe future portals, and automated rail flythrough.
 import * as THREE from '../vendor/three.mjs';
 import { loadPartModel } from './gltf-loader.js';
-import { COLUMNS, gridBounds, PITCH, PLOT_SIZE, ROWS, plotCenter } from './city-grid.js';
+
+export const CHAMBER_PITCH = 29.0;
+export const CHAMBER_COUNT = 30;
+export const PORTAL_HALF_W = 4.6;
+export const PORTAL_SPRING_Y = 5.4;
+export const PORTAL_CROWN_Y = 8.6;
 
 const TIER_COLORS = {
-  starter: 0x2c6e5a,
-  standard: 0x9b5c22,
-  showcase: 0x6f3255,
+  starter: 0x38a888,
+  standard: 0xd48938,
+  showcase: 0xb8568e,
 };
 
-const PRESETS = {
-  skyline: { pos: [-78, 66, -138], target: [-185, 24, -168] },
-  avenue: { pos: [-260, 12, -168], target: [-155, 28, -168] },
-  high: { pos: [35, 165, 10], target: [-140, 18, -140] },
-  belfry: { pos: [-95, 36, -92], target: [-147, 34, -147] },
-};
+export function chamberNumber(id) {
+  const m = typeof id === 'string' && id.match(/^p(\d{3})$/);
+  return m ? Number(m[1]) : null;
+}
 
-export function createCityViewer({ container, plateLayer, onSelect }) {
+export function chamberCenter(id) {
+  const n = chamberNumber(id);
+  if (!n || n < 1 || n > CHAMBER_COUNT) return null;
+  return {
+    x: 0,
+    y: 0,
+    z: -(n - 1) * CHAMBER_PITCH,
+    index: n - 1,
+    number: n,
+  };
+}
+
+function createVaultEnvironment(renderer) {
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  pmrem.compileEquirectangularShader();
+
+  const envScene = new THREE.Scene();
+  envScene.background = new THREE.Color(0x0b0e14);
+
+  const shellMat = new THREE.MeshBasicMaterial({ color: 0x151a24, side: THREE.BackSide });
+  const shell = new THREE.Mesh(new THREE.BoxGeometry(60, 32, 80), shellMat);
+  envScene.add(shell);
+
+  // Cool skylight strip along the vault axis
+  const skyMat = new THREE.MeshBasicMaterial({ color: 0xaad0f5 });
+  const skyStrip = new THREE.Mesh(new THREE.PlaneGeometry(10, 68), skyMat);
+  skyStrip.position.set(0, 15.6, 0);
+  skyStrip.rotation.x = Math.PI / 2;
+  envScene.add(skyStrip);
+
+  // Warm amber architectural sconce cove strips on left & right walls
+  const warmMat = new THREE.MeshBasicMaterial({ color: 0xffb868 });
+  const warmLeft = new THREE.Mesh(new THREE.PlaneGeometry(60, 4.5), warmMat);
+  warmLeft.position.set(-29.2, 2.5, 0);
+  warmLeft.rotation.y = Math.PI / 2;
+  envScene.add(warmLeft);
+
+  const warmRight = new THREE.Mesh(new THREE.PlaneGeometry(60, 4.5), warmMat);
+  warmRight.position.set(29.2, 2.5, 0);
+  warmRight.rotation.y = -Math.PI / 2;
+  envScene.add(warmRight);
+
+  // Soft warm bounce from stone floor
+  const floorMat = new THREE.MeshBasicMaterial({ color: 0x26211c });
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(58, 76), floorMat);
+  floor.position.set(0, -15.6, 0);
+  floor.rotation.x = -Math.PI / 2;
+  envScene.add(floor);
+
+  const rt = pmrem.fromScene(envScene, 0.04);
+  pmrem.dispose();
+  envScene.traverse((obj) => {
+    if (obj.isMesh) {
+      obj.geometry?.dispose();
+      obj.material?.dispose();
+    }
+  });
+  return rt;
+}
+
+function makePortalArchPoints(halfW, springY, crownY, z, segments = 16) {
+  const pts = [];
+  pts.push(new THREE.Vector3(-halfW, 0.05, z));
+  pts.push(new THREE.Vector3(-halfW, springY, z));
+  const rx = halfW;
+  const ry = Math.max(0.5, crownY - springY);
+  for (let i = 1; i <= segments; i++) {
+    const a = Math.PI - (i / segments) * Math.PI;
+    pts.push(new THREE.Vector3(Math.cos(a) * rx, springY + Math.sin(a) * ry, z));
+  }
+  pts.push(new THREE.Vector3(halfW, 0.05, z));
+  return pts;
+}
+
+function buildOpenSlotWireframe(item, centerZ, selected) {
+  const group = new THREE.Group();
+  const color = TIER_COLORS[item.tier] ?? 0x38a888;
+  const primaryMat = new THREE.LineBasicMaterial({
+    color,
+    transparent: true,
+    opacity: selected ? 0.95 : 0.48,
+  });
+  const subtleMat = new THREE.LineBasicMaterial({
+    color,
+    transparent: true,
+    opacity: selected ? 0.52 : 0.18,
+  });
+
+  const halfD = CHAMBER_PITCH * 0.5;
+  const outerW = 13.6;
+  const outerH = 15.0;
+
+  // Front and back arched portal frames + outer structural frame
+  for (const dz of [halfD, -halfD]) {
+    const archPts = makePortalArchPoints(PORTAL_HALF_W, PORTAL_SPRING_Y, PORTAL_CROWN_Y, dz, 18);
+    const archGeo = new THREE.BufferGeometry().setFromPoints(archPts);
+    group.add(new THREE.Line(archGeo, primaryMat));
+
+    const outerPts = [
+      new THREE.Vector3(-outerW, 0.05, dz),
+      new THREE.Vector3(-outerW, outerH, dz),
+      new THREE.Vector3(outerW, outerH, dz),
+      new THREE.Vector3(outerW, 0.05, dz),
+      new THREE.Vector3(-outerW, 0.05, dz),
+    ];
+    group.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(outerPts), subtleMat));
+  }
+
+  // Longitudinal guide rails connecting front and back portals
+  const railCoords = [
+    [-PORTAL_HALF_W, 0.05],
+    [PORTAL_HALF_W, 0.05],
+    [-PORTAL_HALF_W, PORTAL_SPRING_Y],
+    [PORTAL_HALF_W, PORTAL_SPRING_Y],
+    [0, PORTAL_CROWN_Y],
+    [-outerW, outerH],
+    [outerW, outerH],
+  ];
+  const segVerts = [];
+  for (const [rx, ry] of railCoords) {
+    segVerts.push(rx, ry, halfD, rx, ry, -halfD);
+  }
+  const railGeo = new THREE.BufferGeometry();
+  railGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(segVerts), 3));
+  group.add(new THREE.LineSegments(railGeo, subtleMat));
+
+  group.position.set(0, 0, centerZ);
+  group.userData = { id: item.id, primaryMat, subtleMat };
+  return group;
+}
+
+export function createCorridorViewer({ container, plateLayer, onSelect, onModeChange, onPlayChange, onChamberPass }) {
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0xb8cbe0);
-  scene.fog = new THREE.Fog(0xb8cbe0, 320, 1080);
+  scene.background = new THREE.Color(0x0d0f14);
+  scene.fog = new THREE.FogExp2(0x0d0f14, 0.0068);
 
-  const camera = new THREE.PerspectiveCamera(42, 16 / 9, 0.5, 2400);
-  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  const camera = new THREE.PerspectiveCamera(52, 16 / 9, 0.25, 1200);
+  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 0.94;
+  renderer.toneMappingExposure = 1.14;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   container.appendChild(renderer.domElement);
 
-  const hemi = new THREE.HemisphereLight(0x9bb8d8, 0x3d3832, 0.44);
-  scene.add(hemi);
-  const sun = new THREE.DirectionalLight(0xffe2be, 2.65);
-  sun.position.set(220, 118, 165);
-  sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048);
-  sun.shadow.camera.left = -280;
-  sun.shadow.camera.right = 280;
-  sun.shadow.camera.top = 280;
-  sun.shadow.camera.bottom = -280;
-  sun.shadow.camera.near = 20;
-  sun.shadow.camera.far = 900;
-  sun.shadow.bias = -0.0004;
-  scene.add(sun);
+  const envRT = createVaultEnvironment(renderer);
+  scene.environment = envRT.texture;
 
-  const bounds = gridBounds();
-  const deckW = bounds.maxX - bounds.minX + 24;
-  const deckD = bounds.maxZ - bounds.minZ + 24;
+  // Calibrated dark atmospheric architectural lighting
+  const hemi = new THREE.HemisphereLight(0x88a8cc, 0x261f1a, 0.72);
+  scene.add(hemi);
+
+  const keyLight = new THREE.DirectionalLight(0xffe6c8, 1.9);
+  keyLight.position.set(42, 68, 28);
+  keyLight.castShadow = true;
+  keyLight.shadow.mapSize.set(2048, 2048);
+  keyLight.shadow.camera.left = -85;
+  keyLight.shadow.camera.right = 85;
+  keyLight.shadow.camera.top = 85;
+  keyLight.shadow.camera.bottom = -85;
+  keyLight.shadow.camera.near = 5;
+  keyLight.shadow.camera.far = 260;
+  keyLight.shadow.bias = -0.0004;
+  scene.add(keyLight);
+
+  const rimLight = new THREE.DirectionalLight(0x6e95c4, 0.65);
+  rimLight.position.set(-48, 34, -90);
+  scene.add(rimLight);
+
+  // Dark honed-slate datum floor running down the corridor chain
+  const totalChainDepth = CHAMBER_COUNT * CHAMBER_PITCH + 80;
   const deck = new THREE.Mesh(
-    new THREE.BoxGeometry(deckW, 1.2, deckD),
-    new THREE.MeshStandardMaterial({ color: 0x2b2e33, roughness: 0.9, metalness: 0.04 }),
+    new THREE.BoxGeometry(34, 0.36, totalChainDepth),
+    new THREE.MeshStandardMaterial({ color: 0x16181f, roughness: 0.86, metalness: 0.1 }),
   );
-  deck.position.set(0, -0.68, 0);
+  deck.position.set(0, -0.2, -(totalChainDepth * 0.5) + 36);
   deck.receiveShadow = true;
   scene.add(deck);
 
-  const harbor = new THREE.Mesh(
-    new THREE.PlaneGeometry(2400, 2400),
-    new THREE.MeshStandardMaterial({ color: 0x162b3a, roughness: 0.18, metalness: 0.16 }),
-  );
-  harbor.rotation.x = -Math.PI / 2;
-  harbor.position.y = -1.3;
-  scene.add(harbor);
-
-  // Grounded weathered granite lot pads for all 120 grid slots
-  const padGeo = new THREE.BoxGeometry(PLOT_SIZE, 0.16, PLOT_SIZE);
-  const openPadMat = new THREE.MeshStandardMaterial({ color: 0x6b6760, roughness: 0.9 });
-  const builtPadMat = new THREE.MeshStandardMaterial({ color: 0x57544f, roughness: 0.85 });
-  const padMeshes = new Map();
-  for (let n = 1; n <= COLUMNS * ROWS; n++) {
-    const id = `p${String(n).padStart(3, '0')}`;
-    const c = plotCenter(id);
-    const pad = new THREE.Mesh(padGeo, openPadMat);
-    pad.position.set(c.x, -0.08, c.z);
-    pad.receiveShadow = true;
-    pad.userData = { id, kind: 'pad' };
-    scene.add(pad);
-    padMeshes.set(id, pad);
+  // Subtle brass floor sightline runners leading down the corridor axis
+  const runnerMat = new THREE.MeshStandardMaterial({
+    color: 0x8e6b3a,
+    roughness: 0.42,
+    metalness: 0.72,
+  });
+  for (const rx of [-4.75, 4.75]) {
+    const runner = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.04, totalChainDepth - 40), runnerMat);
+    runner.position.set(rx, 0.01, -(totalChainDepth * 0.5) + 34);
+    scene.add(runner);
   }
 
-  let mode = 'orbit';
-  let dusk = false;
-  let selectedId = null;
-  const target = new THREE.Vector3();
-  let sphRadius;
-  let sphTheta;
-  let sphPhi;
+  // Portal junction collars and warm amber sconce lights
+  const junctionGroup = new THREE.Group();
+  scene.add(junctionGroup);
 
-  const walkPos = new THREE.Vector3(-252, 2.2, -168);
-  let walkYaw = -Math.PI / 2;
-  let walkPitch = 0.16;
+  const collarStoneMat = new THREE.MeshStandardMaterial({
+    color: 0x1e2028,
+    roughness: 0.78,
+    metalness: 0.16,
+  });
+  const sconceMetalMat = new THREE.MeshStandardMaterial({
+    color: 0x9b743e,
+    roughness: 0.35,
+    metalness: 0.82,
+  });
+  const sconceGlowMat = new THREE.MeshStandardMaterial({
+    color: 0xffd28c,
+    emissive: 0xff9b38,
+    emissiveIntensity: 3.4,
+    roughness: 0.18,
+    metalness: 0.0,
+  });
+
+  const junctionLights = [];
+
+  function addPortalJunction(zPos, includeSconceLight = true) {
+    const g = new THREE.Group();
+    g.position.set(0, 0, zPos);
+
+    // Subtle dark architectural collar bridging any millimeter gap between adjacent chambers
+    const collarDepth = 0.72;
+    const pierW = 1.4;
+    const pierH = 8.6;
+    const leftPier = new THREE.Mesh(new THREE.BoxGeometry(pierW, pierH, collarDepth), collarStoneMat);
+    leftPier.position.set(-(PORTAL_HALF_W + pierW * 0.5), pierH * 0.5, 0);
+    const rightPier = new THREE.Mesh(new THREE.BoxGeometry(pierW, pierH, collarDepth), collarStoneMat);
+    rightPier.position.set(PORTAL_HALF_W + pierW * 0.5, pierH * 0.5, 0);
+    const lintel = new THREE.Mesh(new THREE.BoxGeometry(PORTAL_HALF_W * 2 + pierW * 2, 1.0, collarDepth), collarStoneMat);
+    lintel.position.set(0, pierH + 0.5, 0);
+    const threshold = new THREE.Mesh(new THREE.BoxGeometry(PORTAL_HALF_W * 2 + 1.2, 0.12, collarDepth + 0.2), collarStoneMat);
+    threshold.position.set(0, 0.06, 0);
+    g.add(leftPier, rightPier, lintel, threshold);
+
+    // Paired warm amber archway sconces on both portal jambs
+    for (const side of [-1, 1]) {
+      const bracket = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.65, 0.28), sconceMetalMat);
+      bracket.position.set(side * (PORTAL_HALF_W - 0.12), 4.2, 0);
+      const lantern = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.12, 0.48, 12), sconceGlowMat);
+      lantern.position.set(side * (PORTAL_HALF_W - 0.16), 4.65, 0);
+      g.add(bracket, lantern);
+    }
+
+    if (includeSconceLight) {
+      const light = new THREE.PointLight(0xffad58, 34, 34, 1.45);
+      light.position.set(0, 5.8, 0);
+      g.add(light);
+      junctionLights.push({ light, baseIntensity: 34, phase: Math.abs(zPos) * 0.13 });
+    }
+
+    junctionGroup.add(g);
+  }
+
+  function rebuildJunctions(builtIndices) {
+    junctionGroup.clear();
+    junctionLights.length = 0;
+    if (!builtIndices.length) {
+      addPortalJunction(CHAMBER_PITCH * 0.5, true);
+      return;
+    }
+    const maxIdx = Math.max(...builtIndices);
+    const seen = new Set();
+    for (let i = 0; i <= maxIdx; i++) {
+      const entryZ = -(i * CHAMBER_PITCH) + CHAMBER_PITCH * 0.5;
+      const exitZ = -(i * CHAMBER_PITCH) - CHAMBER_PITCH * 0.5;
+      if (!seen.has(entryZ)) {
+        seen.add(entryZ);
+        addPortalJunction(entryZ, true);
+      }
+      if (!seen.has(exitZ)) {
+        seen.add(exitZ);
+        addPortalJunction(exitZ, true);
+      }
+      // Subtle warm interior vault fill light for each built chamber
+      const roomLight = new THREE.PointLight(0xffcf96, 26, 36, 1.4);
+      roomLight.position.set(0, 10.2, -(i * CHAMBER_PITCH));
+      junctionGroup.add(roomLight);
+    }
+  }
+
+  // Viewer state
+  let mode = 'fly'; // 'fly' | 'orbit'
+  let flyPlaying = true;
+  let flyProgress = 0; // 0..1 along automated rail
+  let flyHold = 0;
+  let selectedId = null;
+
+  const target = new THREE.Vector3(0, 7, -29);
+  let sphRadius = 86;
+  let sphTheta = 0.86;
+  let sphPhi = 1.18;
+
+  // Interior / fly camera state
+  const walkPos = new THREE.Vector3(0, 3.8, 16.5);
+  let walkYaw = Math.PI; // looking down -Z (sin(PI)=0, cos(PI)=-1)
+  let walkPitch = 0.04;
+  let lookOffsetYaw = 0;
+  let lookOffsetPitch = 0;
+
+  let railCurve = null;
+  let railLookCurve = null;
+  let railLengthM = 90;
+  let builtCount = 3;
 
   const builtGroups = new Map();
   const openWireframes = new Map();
@@ -101,47 +331,223 @@ export function createCityViewer({ container, plateLayer, onSelect }) {
   const pickTargets = [];
   const keys = new Set();
 
+  function rebuildRail() {
+    const builtIndices = [...builtGroups.values()].map((e) => e.center.index).sort((a, b) => a - b);
+    const maxBuiltIdx = builtIndices.length ? Math.max(...builtIndices) : 0;
+    builtCount = Math.max(1, maxBuiltIdx + 1);
+
+    const posPts = [];
+    const lookPts = [];
+
+    // Approach just outside Room 1 entry portal
+    posPts.push(new THREE.Vector3(0.0, 4.1, 18.0));
+    lookPts.push(new THREE.Vector3(0.0, 4.6, 0.0));
+
+    for (let i = 0; i <= maxBuiltIdx; i++) {
+      const cz = -i * CHAMBER_PITCH;
+      const entryZ = cz + CHAMBER_PITCH * 0.5;
+      const exitZ = cz - CHAMBER_PITCH * 0.5;
+
+      // Pass cleanly through entry portal centerline
+      posPts.push(new THREE.Vector3(0.0, 3.9, entryZ - 1.5));
+      lookPts.push(new THREE.Vector3(0.0, 4.5, cz - 4.0));
+
+      // Inside chamber: gently offset around Room 1's central armillary pedestal so we frame it cleanly
+      const midX = i === 0 ? 2.55 : (i % 2 === 1 ? -0.45 : 0.45);
+      const midY = i === 0 ? 3.85 : i === 1 ? 3.65 : 4.05;
+      posPts.push(new THREE.Vector3(midX, midY, cz + 2.5));
+      lookPts.push(new THREE.Vector3(0.0, 4.8, cz - 10.0));
+
+      posPts.push(new THREE.Vector3(midX * 0.55, midY + 0.1, cz - 5.0));
+      lookPts.push(new THREE.Vector3(0.0, 4.2, exitZ - 8.0));
+
+      // Align cleanly through exit archway
+      posPts.push(new THREE.Vector3(0.0, 3.85, exitZ + 1.5));
+      lookPts.push(new THREE.Vector3(0.0, 4.2, exitZ - 16.0));
+    }
+
+    // Emerge slightly past the final built exit portal to peer into the foggy wireframe future portals
+    const endZ = -maxBuiltIdx * CHAMBER_PITCH - CHAMBER_PITCH * 0.5 - 4.5;
+    posPts.push(new THREE.Vector3(0.0, 4.0, endZ));
+    lookPts.push(new THREE.Vector3(0.0, 4.4, endZ - 42.0));
+
+    railCurve = new THREE.CatmullRomCurve3(posPts, false, 'centripetal', 0.45);
+    railLookCurve = new THREE.CatmullRomCurve3(lookPts, false, 'centripetal', 0.45);
+    railLengthM = Math.max(30, railCurve.getLength());
+  }
+
+  function applyRailSample(t) {
+    if (!railCurve || !railLookCurve) return;
+    const clamped = THREE.MathUtils.clamp(t, 0, 1);
+    const p = railCurve.getPointAt(clamped);
+    const look = railLookCurve.getPointAt(clamped);
+    walkPos.copy(p);
+    const dir = look.clone().sub(p).normalize();
+    walkYaw = Math.atan2(dir.x, dir.z);
+    walkPitch = Math.asin(THREE.MathUtils.clamp(dir.y, -0.75, 0.75));
+  }
+
   function syncCamera() {
     if (mode === 'orbit') {
       const sinP = Math.sin(sphPhi);
       camera.position.set(
         target.x + sphRadius * sinP * Math.sin(sphTheta),
-        Math.max(1.6, target.y + sphRadius * Math.cos(sphPhi)),
+        Math.max(1.2, target.y + sphRadius * Math.cos(sphPhi)),
         target.z + sphRadius * sinP * Math.cos(sphTheta),
       );
       camera.lookAt(target);
     } else {
+      const yaw = walkYaw + lookOffsetYaw;
+      const pitch = THREE.MathUtils.clamp(walkPitch + lookOffsetPitch, -0.75, 0.85);
       camera.position.copy(walkPos);
       const look = new THREE.Vector3(
-        walkPos.x + Math.sin(walkYaw) * Math.cos(walkPitch) * 20,
-        walkPos.y + Math.sin(walkPitch) * 20,
-        walkPos.z + Math.cos(walkYaw) * Math.cos(walkPitch) * 20,
+        walkPos.x + Math.sin(yaw) * Math.cos(pitch) * 20,
+        walkPos.y + Math.sin(pitch) * 20,
+        walkPos.z + Math.cos(yaw) * Math.cos(pitch) * 20,
       );
       camera.lookAt(look);
     }
   }
 
-  function setLighting(isDusk) {
-    dusk = Boolean(isDusk);
-    if (dusk) {
-      scene.background.setHex(0x161d2b);
-      scene.fog.color.setHex(0x161d2b);
-      hemi.color.setHex(0x6d82b0);
-      hemi.groundColor.setHex(0x1a1e28);
-      hemi.intensity = 0.55;
-      sun.color.setHex(0xffb470);
-      sun.intensity = 0.72;
-      renderer.toneMappingExposure = 1.0;
-    } else {
-      scene.background.setHex(0xb8cbe0);
-      scene.fog.color.setHex(0xb8cbe0);
-      hemi.color.setHex(0x9bb8d8);
-      hemi.groundColor.setHex(0x3d3832);
-      hemi.intensity = 0.44;
-      sun.color.setHex(0xffe2be);
-      sun.intensity = 2.65;
-      renderer.toneMappingExposure = 0.94;
+  function setFlyPlaying(next) {
+    const val = Boolean(next);
+    if (val) {
+      if (mode !== 'fly') {
+        mode = 'fly';
+        onModeChange?.('fly');
+      }
+      // Re-sync rail progress smoothly to current Z position if paused manually
+      if (railCurve) {
+        const startZ = 18.0;
+        const endZ = -(builtCount - 1) * CHAMBER_PITCH - CHAMBER_PITCH * 0.5 - 4.5;
+        const span = startZ - endZ;
+        if (span > 1) {
+          flyProgress = THREE.MathUtils.clamp((startZ - walkPos.z) / span, 0, 0.99);
+        }
+      }
+      lookOffsetYaw = 0;
+      lookOffsetPitch = 0;
     }
+    flyPlaying = val;
+    onPlayChange?.(flyPlaying);
+  }
+
+  function toggleFlyPlaying() {
+    setFlyPlaying(!flyPlaying);
+    return flyPlaying;
+  }
+
+  function getChainMidZ() {
+    return -((builtCount - 1) * CHAMBER_PITCH) * 0.5;
+  }
+
+  function focusPreset(name) {
+    const midZ = getChainMidZ();
+    const span = Math.max(CHAMBER_PITCH, builtCount * CHAMBER_PITCH);
+    if (name === 'elevation') {
+      mode = 'orbit';
+      flyPlaying = false;
+      onPlayChange?.(false);
+      onModeChange?.('elevation');
+      target.set(0, 8.5, midZ);
+      const off = new THREE.Vector3(span * 1.12, 10.5, 0);
+      sphRadius = off.length();
+      sphTheta = Math.atan2(off.x, off.z);
+      sphPhi = Math.acos(THREE.MathUtils.clamp(off.y / sphRadius, -0.98, 0.98));
+      syncCamera();
+      return;
+    }
+    if (name === 'fly') {
+      mode = 'fly';
+      onModeChange?.('fly');
+      lookOffsetYaw = 0;
+      lookOffsetPitch = 0;
+      setFlyPlaying(true);
+      applyRailSample(flyProgress);
+      syncCamera();
+      return;
+    }
+    // Default 'orbit' 3/4 cutaway overview of stitched chain
+    mode = 'orbit';
+    flyPlaying = false;
+    onPlayChange?.(false);
+    onModeChange?.('orbit');
+    target.set(0, 7.5, midZ);
+    const off = new THREE.Vector3(span * 0.72, 26, span * 0.56);
+    sphRadius = off.length();
+    sphTheta = Math.atan2(off.x, off.z);
+    sphPhi = Math.acos(THREE.MathUtils.clamp(off.y / sphRadius, -0.98, 0.98));
+    syncCamera();
+  }
+
+  function setMode(nextMode) {
+    if (nextMode === 'fly') {
+      focusPreset('fly');
+    } else if (nextMode === 'elevation') {
+      focusPreset('elevation');
+    } else {
+      focusPreset('orbit');
+    }
+  }
+
+  function focusChamberInterior(id) {
+    const c = chamberCenter(id);
+    if (!c) return;
+    mode = 'fly';
+    flyPlaying = false;
+    onPlayChange?.(false);
+    onModeChange?.('fly');
+    lookOffsetYaw = 0;
+    lookOffsetPitch = 0;
+    const entryOffset = c.index === 0 ? 11.2 : 11.6;
+    const xOff = c.index === 0 ? 2.4 : 0.0;
+    walkPos.set(xOff, 3.85, c.z + entryOffset);
+    walkYaw = Math.PI - (c.index === 0 ? 0.14 : 0);
+    walkPitch = 0.05;
+    syncCamera();
+  }
+
+  function focusChamber(id, { interior = false } = {}) {
+    const c = chamberCenter(id);
+    if (!c) return;
+    if (interior || builtGroups.has(id)) {
+      if (interior) {
+        focusChamberInterior(id);
+        return;
+      }
+    }
+    mode = 'orbit';
+    flyPlaying = false;
+    onPlayChange?.(false);
+    onModeChange?.('orbit');
+    const entry = builtGroups.get(id);
+    const h = entry?.height ?? 16;
+    target.set(0, Math.min(10, h * 0.42), c.z);
+    sphRadius = 46;
+    sphTheta = 0.78;
+    sphPhi = 1.16;
+    syncCamera();
+  }
+
+  function stepWalk(forward, strafe) {
+    if (mode !== 'fly') {
+      mode = 'fly';
+      onModeChange?.('fly');
+    }
+    if (flyPlaying) {
+      flyPlaying = false;
+      onPlayChange?.(false);
+    }
+    const yaw = walkYaw + lookOffsetYaw;
+    const fwdX = Math.sin(yaw);
+    const fwdZ = Math.cos(yaw);
+    const rightX = -Math.cos(yaw);
+    const rightZ = Math.sin(yaw);
+    const minZ = -(CHAMBER_COUNT - 1) * CHAMBER_PITCH - 18;
+    const maxZ = 24;
+    walkPos.x = THREE.MathUtils.clamp(walkPos.x + fwdX * forward + rightX * strafe, -11.5, 11.5);
+    walkPos.z = THREE.MathUtils.clamp(walkPos.z + fwdZ * forward + rightZ * strafe, minZ, maxZ);
+    syncCamera();
   }
 
   function resize() {
@@ -162,7 +568,7 @@ export function createCityViewer({ container, plateLayer, onSelect }) {
     titleSpan.textContent = `${item.id.toUpperCase()} · ${item.part?.title ?? item.title}`;
     const makerSpan = document.createElement('span');
     makerSpan.className = 'plate-maker';
-    makerSpan.textContent = item.builder ? `by ${item.builder}` : 'Seed';
+    makerSpan.textContent = item.builder ? `by ${item.builder}` : 'Built chamber';
     btn.append(titleSpan, makerSpan);
     btn.classList.toggle('is-selected', item.id === selectedId);
     btn.addEventListener('click', () => onSelect?.(item.id));
@@ -176,17 +582,18 @@ export function createCityViewer({ container, plateLayer, onSelect }) {
       el.classList.toggle('is-selected', k === id);
     }
     for (const [k, wf] of openWireframes.entries()) {
-      wf.material.opacity = k === id ? 0.92 : 0.42;
+      const isSel = k === id;
+      wf.userData.primaryMat.opacity = isSel ? 0.96 : 0.48;
+      wf.userData.subtleMat.opacity = isSel ? 0.56 : 0.18;
     }
   }
 
   async function loadIndex(index) {
+    const builtIndices = [];
     for (const item of index.items) {
-      const c = plotCenter(item.id);
+      const c = chamberCenter(item.id);
       if (!c) continue;
       if (item.built && item.part?.gltfUrl) {
-        const pad = padMeshes.get(item.id);
-        if (pad) pad.material = builtPadMat;
         try {
           const model = await loadPartModel(item.part.gltfUrl);
           model.position.set(c.x, 0, c.z);
@@ -198,67 +605,38 @@ export function createCityViewer({ container, plateLayer, onSelect }) {
             }
           });
           scene.add(model);
-          builtGroups.set(item.id, { group: model, center: c, height: item.geometry?.height_m ?? 36 });
+          const box = new THREE.Box3().setFromObject(model);
+          const height = Number.isFinite(box.max.y) ? Math.max(12, box.max.y) : (item.geometry?.height_m ?? 18);
+          builtGroups.set(item.id, { group: model, center: c, height });
+          builtIndices.push(c.index);
           plateEls.set(item.id, makePlate(item));
         } catch (err) {
           console.error(`Failed loading ${item.id}:`, err);
         }
       } else {
-        const hb = item.height_band ?? { min_m: 18, max_m: 42 };
-        const h = (hb.min_m + hb.max_m) * 0.5;
-        const box = new THREE.BoxGeometry(27, h, 27);
-        const edges = new THREE.EdgesGeometry(box);
-        const mat = new THREE.LineBasicMaterial({
-          color: TIER_COLORS[item.tier] ?? 0x2c6e5a,
-          transparent: true,
-          opacity: item.id === selectedId ? 0.92 : 0.42,
-        });
-        const line = new THREE.LineSegments(edges, mat);
-        line.position.set(c.x, h * 0.5, c.z);
-        scene.add(line);
-        openWireframes.set(item.id, line);
+        const wf = buildOpenSlotWireframe(item, c.z, item.id === selectedId);
+        scene.add(wf);
+        openWireframes.set(item.id, wf);
 
         const hit = new THREE.Mesh(
-          new THREE.BoxGeometry(27, 4, 27),
+          new THREE.BoxGeometry(24, 14, CHAMBER_PITCH - 2),
           new THREE.MeshBasicMaterial({ visible: false }),
         );
-        hit.position.set(c.x, 2, c.z);
+        hit.position.set(0, 7, c.z);
         hit.userData = { id: item.id, kind: 'open' };
         scene.add(hit);
         pickTargets.push(hit);
       }
     }
-  }
 
-  function focusPreset(name) {
-    const p = PRESETS[name] ?? PRESETS.skyline;
-    mode = 'orbit';
-    target.set(...p.target);
-    const off = new THREE.Vector3(...p.pos).sub(target);
-    sphRadius = off.length();
-    sphTheta = Math.atan2(off.x, off.z);
-    sphPhi = Math.acos(THREE.MathUtils.clamp(off.y / sphRadius, -0.98, 0.98));
-    syncCamera();
-  }
-
-  function focusPlot(id, height = builtGroups.get(id)?.height ?? 30) {
-    const c = plotCenter(id);
-    if (!c) return;
-    mode = 'orbit';
-    target.set(c.x, height * 0.45, c.z);
-    sphRadius = Math.max(58, height * 1.55);
-    sphPhi = 1.12;
-    syncCamera();
-  }
-
-  function setMode(nextMode) {
-    mode = nextMode === 'walk' ? 'walk' : 'orbit';
-    if (mode === 'walk') {
-      walkPos.set(-252, 2.2, -168);
-      walkYaw = Math.PI * 0.45;
-      walkPitch = 0.14;
+    rebuildJunctions(builtIndices);
+    rebuildRail();
+    if (mode === 'fly') {
+      applyRailSample(flyProgress);
+      syncCamera();
+    } else {
+      focusPreset('orbit');
     }
-    syncCamera();
   }
 
   function setVisibleIds(visibleSet) {
@@ -270,17 +648,7 @@ export function createCityViewer({ container, plateLayer, onSelect }) {
     }
   }
 
-  function stepWalk(forward, strafe) {
-    const fwdX = Math.sin(walkYaw);
-    const fwdZ = Math.cos(walkYaw);
-    const rightX = Math.cos(walkYaw);
-    const rightZ = -Math.sin(walkYaw);
-    walkPos.x = THREE.MathUtils.clamp(walkPos.x + fwdX * forward + rightX * strafe, bounds.minX + 6, bounds.maxX - 6);
-    walkPos.z = THREE.MathUtils.clamp(walkPos.z + fwdZ * forward + rightZ * strafe, bounds.minZ + 6, bounds.maxZ - 6);
-    syncCamera();
-  }
-
-  // Pointer orbit / look + click picking
+  // Pointer orbit / interior look + click picking
   let dragging = false;
   let moved = false;
   let lastX = 0;
@@ -305,10 +673,13 @@ export function createCityViewer({ container, plateLayer, onSelect }) {
     lastY = e.clientY;
     if (mode === 'orbit') {
       sphTheta -= dx * 0.006;
-      sphPhi = THREE.MathUtils.clamp(sphPhi - dy * 0.005, 0.18, Math.PI * 0.48);
+      sphPhi = THREE.MathUtils.clamp(sphPhi - dy * 0.005, 0.16, Math.PI * 0.49);
+    } else if (flyPlaying) {
+      lookOffsetYaw = THREE.MathUtils.clamp(lookOffsetYaw - dx * 0.0045, -1.25, 1.25);
+      lookOffsetPitch = THREE.MathUtils.clamp(lookOffsetPitch - dy * 0.0038, -0.55, 0.65);
     } else {
       walkYaw -= dx * 0.005;
-      walkPitch = THREE.MathUtils.clamp(walkPitch - dy * 0.004, -0.45, 0.85);
+      walkPitch = THREE.MathUtils.clamp(walkPitch - dy * 0.004, -0.55, 0.72);
     }
     syncCamera();
   });
@@ -330,10 +701,10 @@ export function createCityViewer({ container, plateLayer, onSelect }) {
   renderer.domElement.addEventListener('wheel', (e) => {
     e.preventDefault();
     if (mode === 'orbit') {
-      sphRadius = THREE.MathUtils.clamp(sphRadius * (1 + e.deltaY * 0.0012), 28, 520);
+      sphRadius = THREE.MathUtils.clamp(sphRadius * (1 + e.deltaY * 0.0012), 18, 280);
       syncCamera();
     } else {
-      stepWalk(-Math.sign(e.deltaY) * 6, 0);
+      stepWalk(-Math.sign(e.deltaY) * 4.5, 0);
     }
   }, { passive: false });
 
@@ -344,83 +715,88 @@ export function createCityViewer({ container, plateLayer, onSelect }) {
   window.addEventListener('keyup', (e) => keys.delete(e.code));
   window.addEventListener('resize', resize);
 
-  // Tier 1 Live Construction Site: animated amber tower cranes + pulsing beacons on active claimed plots
-  const craneGroups = new Map();
-  const cranePlates = new Map();
+  // Live portal construction beacons on actively claimed slots
+  const beaconGroups = new Map();
+  const beaconPlates = new Map();
   const risingModels = [];
-  const craneMat = new THREE.MeshStandardMaterial({ color: 0xe59a1a, roughness: 0.42, metalness: 0.35 });
-  const beaconMat = new THREE.MeshStandardMaterial({ color: 0xffb703, emissive: 0xff8800, emissiveIntensity: 1.4, roughness: 0.2 });
+  const gantryMat = new THREE.MeshStandardMaterial({ color: 0xd98a26, roughness: 0.4, metalness: 0.55 });
+  const pulseBeaconMat = new THREE.MeshStandardMaterial({
+    color: 0xffc857,
+    emissive: 0xff8c1a,
+    emissiveIntensity: 1.8,
+    roughness: 0.2,
+  });
 
-  function makeCraneGroup(center, height = 34) {
+  function makePortalBeaconGroup(center) {
     const g = new THREE.Group();
-    g.position.set(center.x, 0, center.z);
-    // Vertical steel lattice mast
-    const mast = new THREE.Mesh(new THREE.BoxGeometry(1.6, height, 1.6), craneMat);
-    mast.position.set(6, height * 0.5, 6);
-    g.add(mast);
-    // Rotating horizontal jib boom + counter-jib
-    const jibPivot = new THREE.Group();
-    jibPivot.position.set(6, height, 6);
-    const jib = new THREE.Mesh(new THREE.BoxGeometry(20, 1.1, 1.1), craneMat);
-    jib.position.set(-4, 0.5, 0);
-    const cable = new THREE.Mesh(new THREE.BoxGeometry(0.25, height * 0.45, 0.25), craneMat);
-    cable.position.set(-11, -height * 0.22, 0);
-    const beacon = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.5, 1.5), beaconMat);
-    beacon.position.set(0, 2.0, 0);
-    jibPivot.add(jib, cable, beacon);
-    g.add(jibPivot);
-    g.userData = { jibPivot, beacon, height, center };
+    g.position.set(0, 0, center.z);
+    const leftPost = new THREE.Mesh(new THREE.BoxGeometry(0.45, 10.5, 0.45), gantryMat);
+    leftPost.position.set(-5.6, 5.25, 0);
+    const rightPost = new THREE.Mesh(new THREE.BoxGeometry(0.45, 10.5, 0.45), gantryMat);
+    rightPost.position.set(5.6, 5.25, 0);
+    const beam = new THREE.Mesh(new THREE.BoxGeometry(11.8, 0.45, 0.45), gantryMat);
+    beam.position.set(0, 10.5, 0);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(1.4, 0.14, 10, 28), pulseBeaconMat);
+    ring.position.set(0, 12.2, 0);
+    g.add(leftPost, rightPost, beam, ring);
+    g.userData = { ring, center, height: 13.5 };
     return g;
   }
 
   function setLiveConstruction(liveMap) {
     const active = liveMap instanceof Map ? liveMap : new Map();
-    for (const [id, cg] of craneGroups.entries()) {
+    for (const [id, bg] of beaconGroups.entries()) {
       if (!active.has(id) || builtGroups.has(id)) {
-        scene.remove(cg);
-        craneGroups.delete(id);
-        const pel = cranePlates.get(id);
-        if (pel) { pel.remove(); cranePlates.delete(id); }
+        scene.remove(bg);
+        beaconGroups.delete(id);
+        const pel = beaconPlates.get(id);
+        if (pel) { pel.remove(); beaconPlates.delete(id); }
       }
     }
     for (const [id, info] of active.entries()) {
-      if (builtGroups.has(id) || craneGroups.has(id)) continue;
-      const c = plotCenter(id);
+      if (builtGroups.has(id) || beaconGroups.has(id)) continue;
+      const c = chamberCenter(id);
       if (!c) continue;
-      const cg = makeCraneGroup(c, 34);
-      scene.add(cg);
-      craneGroups.set(id, cg);
+      const bg = makePortalBeaconGroup(c);
+      scene.add(bg);
+      beaconGroups.set(id, bg);
       const badge = document.createElement('div');
-      badge.className = 'plate is-live';
-      const strong = document.createElement('strong');
-      strong.textContent = `${id.toUpperCase()} · Building now`;
+      badge.className = 'maker-plate is-live';
+      const strong = document.createElement('span');
+      strong.className = 'plate-title';
+      strong.textContent = `${id.toUpperCase()} · Sculpting now`;
       const span = document.createElement('span');
-      span.textContent = typeof info === 'string' ? info : (info?.handle || 'Agent active');
+      span.className = 'plate-maker';
+      span.textContent = typeof info === 'string' ? info : (info?.handle || 'Builder active');
       badge.append(strong, span);
       plateLayer.appendChild(badge);
-      cranePlates.set(id, badge);
+      beaconPlates.set(id, badge);
     }
   }
 
   async function installLivePiece(item) {
     if (!item || !item.id || builtGroups.has(item.id) || !item.part?.gltfUrl) return;
-    const c = plotCenter(item.id);
+    const c = chamberCenter(item.id);
     if (!c) return;
     try {
       const model = await loadPartModel(item.part.gltfUrl);
-      model.position.set(c.x, 0, c.z);
+      model.position.set(0, 0, c.z);
       model.scale.set(1, 0.04, 1);
       model.userData = { id: item.id, kind: 'built' };
       scene.add(model);
-      builtGroups.set(item.id, { group: model, center: c, height: item.geometry?.height_m ?? 36 });
+      builtGroups.set(item.id, { group: model, center: c, height: item.geometry?.height_m ?? 18 });
       plateEls.set(item.id, makePlate(item));
       risingModels.push({ model, progress: 0.04 });
-      const cg = craneGroups.get(item.id);
-      if (cg) { scene.remove(cg); craneGroups.delete(item.id); }
-      const cp = cranePlates.get(item.id);
-      if (cp) { cp.remove(); cranePlates.delete(item.id); }
+      const wf = openWireframes.get(item.id);
+      if (wf) { scene.remove(wf); openWireframes.delete(item.id); }
+      const bg = beaconGroups.get(item.id);
+      if (bg) { scene.remove(bg); beaconGroups.delete(item.id); }
+      const bp = beaconPlates.get(item.id);
+      if (bp) { bp.remove(); beaconPlates.delete(item.id); }
+      rebuildJunctions([...builtGroups.values()].map((e) => e.center.index));
+      rebuildRail();
     } catch (err) {
-      console.error('Live piece install failed:', err);
+      console.error('Live chamber install failed:', err);
     }
   }
 
@@ -428,23 +804,35 @@ export function createCityViewer({ container, plateLayer, onSelect }) {
   function updatePlates() {
     const w = renderer.domElement.clientWidth;
     const h = renderer.domElement.clientHeight;
+    const hidePlates = mode === 'fly';
     for (const [id, entry] of builtGroups.entries()) {
       const el = plateEls.get(id);
       if (!el || !entry.group.visible) continue;
-      proj.set(entry.center.x, entry.height + 5, entry.center.z).project(camera);
+      if (hidePlates) {
+        el.style.opacity = '0';
+        el.style.pointerEvents = 'none';
+        continue;
+      }
+      proj.set(0, entry.height + 2.5, entry.center.z).project(camera);
       if (proj.z > 1 || proj.z < -1) {
         el.style.opacity = '0';
+        el.style.pointerEvents = 'none';
         continue;
       }
       const x = (proj.x * 0.5 + 0.5) * w;
       const y = (-proj.y * 0.5 + 0.5) * h;
       el.style.opacity = '1';
+      el.style.pointerEvents = 'auto';
       el.style.transform = `translate(-50%, -100%) translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
     }
-    for (const [id, cg] of craneGroups.entries()) {
-      const el = cranePlates.get(id);
+    for (const [id, bg] of beaconGroups.entries()) {
+      const el = beaconPlates.get(id);
       if (!el) continue;
-      proj.set(cg.userData.center.x, cg.userData.height + 6, cg.userData.center.z).project(camera);
+      if (hidePlates) {
+        el.style.opacity = '0';
+        continue;
+      }
+      proj.set(0, bg.userData.height + 2, bg.userData.center.z).project(camera);
       if (proj.z > 1 || proj.z < -1) { el.style.opacity = '0'; continue; }
       const x = (proj.x * 0.5 + 0.5) * w;
       const y = (-proj.y * 0.5 + 0.5) * h;
@@ -453,52 +841,98 @@ export function createCityViewer({ container, plateLayer, onSelect }) {
     }
   }
 
-    for (const [id, cg] of craneGroups.entries()) {
-      const el = cranePlates.get(id);
-      if (!el) continue;
-      proj.set(cg.userData.center.x, cg.userData.height + 6, cg.userData.center.z).project(camera);
-      if (proj.z > 1 || proj.z < -1) { el.style.opacity = '0'; continue; }
-      const x = (proj.x * 0.5 + 0.5) * w;
-      const y = (-proj.y * 0.5 + 0.5) * h;
-      el.style.opacity = '1';
-      el.style.transform = `translate(-50%, -100%) translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
-    }
   let raf = 0;
-  function tick() {
-    if (mode === 'walk') {
-      const spd = 1.4;
+  let lastTime = performance.now();
+  let lastActiveChamberId = null;
+
+  function updateActiveChamber() {
+    if (mode !== 'fly' || !onChamberPass) return;
+    const idx = Math.max(0, Math.min(CHAMBER_COUNT - 1, Math.round(-walkPos.z / CHAMBER_PITCH)));
+    const id = `p${String(idx + 1).padStart(3, '0')}`;
+    if (id !== lastActiveChamberId) {
+      lastActiveChamberId = id;
+      onChamberPass(id);
+    }
+  }
+
+  function tick(now) {
+    const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) * 0.001));
+    lastTime = now;
+
+    if (mode === 'fly') {
+      const spd = 16.0 * dt;
       if (keys.has('KeyW') || keys.has('ArrowUp')) stepWalk(spd, 0);
       if (keys.has('KeyS') || keys.has('ArrowDown')) stepWalk(-spd, 0);
-      if (keys.has('KeyA') || keys.has('ArrowLeft')) stepWalk(0, -spd);
-      if (keys.has('KeyD') || keys.has('ArrowRight')) stepWalk(0, spd);
+      if (keys.has('KeyA') || keys.has('ArrowLeft')) stepWalk(0, -spd * 0.75);
+      if (keys.has('KeyD') || keys.has('ArrowRight')) stepWalk(0, spd * 0.75);
+
+      if (flyPlaying && railCurve) {
+        if (flyHold > 0) {
+          flyHold -= dt;
+          if (flyHold <= 0) {
+            flyProgress = 0;
+          }
+        } else {
+          // Smooth ~4.2 m/s glide through connected chambers
+          const speedFraction = 4.2 / railLengthM;
+          flyProgress += dt * speedFraction;
+          if (flyProgress >= 1) {
+            flyProgress = 1;
+            flyHold = 1.6;
+          }
+        }
+        applyRailSample(flyProgress);
+        // Gentle relax of manual look offset during auto-flight
+        if (!dragging) {
+          lookOffsetYaw *= Math.pow(0.25, dt);
+          lookOffsetPitch *= Math.pow(0.25, dt);
+        }
+        syncCamera();
+      }
     }
-    const nowSec = performance.now() * 0.001;
-    for (const cg of craneGroups.values()) {
-      cg.userData.jibPivot.rotation.y = Math.sin(nowSec * 0.45) * 0.85;
-      const pulse = 0.85 + 0.35 * Math.sin(nowSec * 4.0);
-      cg.userData.beacon.scale.set(pulse, pulse, pulse);
+
+    const nowSec = now * 0.001;
+    // Warm subtle candlelight flicker on portal junction sconces
+    for (const jl of junctionLights) {
+      jl.light.intensity = jl.baseIntensity * (0.95 + 0.05 * Math.sin(nowSec * 2.4 + jl.phase));
     }
+
+    for (const bg of beaconGroups.values()) {
+      bg.userData.ring.rotation.y = nowSec * 1.1;
+      const pulse = 0.9 + 0.18 * Math.sin(nowSec * 3.5);
+      bg.userData.ring.scale.set(pulse, pulse, pulse);
+    }
+
     for (let i = risingModels.length - 1; i >= 0; i--) {
       const r = risingModels[i];
-      r.progress = Math.min(1, r.progress + 0.03);
+      r.progress = Math.min(1, r.progress + dt * 1.4);
       r.model.scale.set(1, r.progress, 1);
       if (r.progress >= 1) risingModels.splice(i, 1);
     }
+
     renderer.render(scene, camera);
     updatePlates();
+    updateActiveChamber();
     raf = requestAnimationFrame(tick);
   }
 
   resize();
-  focusPreset('skyline');
-  tick();
+  rebuildRail();
+  applyRailSample(0);
+  syncCamera();
+  raf = requestAnimationFrame(tick);
 
   return {
     loadIndex,
     focusPreset,
-    focusPlot,
+    focusChamber,
+    focusChamberInterior,
+    focusPlot: focusChamber,
     setMode,
-    setLighting,
+    setFlyPlaying,
+    toggleFlyPlaying,
+    isFlyPlaying: () => flyPlaying,
+    getMode: () => mode,
     setVisibleIds,
     selectItem,
     stepWalk,
@@ -506,7 +940,10 @@ export function createCityViewer({ container, plateLayer, onSelect }) {
     installLivePiece,
     dispose() {
       cancelAnimationFrame(raf);
+      envRT.dispose();
       renderer.dispose();
     },
   };
 }
+
+export const createCityViewer = createCorridorViewer;

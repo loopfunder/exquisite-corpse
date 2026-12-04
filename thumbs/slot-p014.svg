@@ -8,6 +8,7 @@
   </defs>
   <rect width="240" height="180" rx="8" fill="#f5f1e8" stroke="#d8cfc0" stroke-width="1"/>
   <rect x="12" y="34" width="216" height="118" rx="4" fill="url(#grid)"/>
+
   <g clip-path="url(#hdr)">
     <text x="12" y="21" font-family="ui-sans-serif,system-ui,sans-serif" font-size="8.6" font-weight="600" fill="#23201b">P014 Kyoto Cedar Torii Shri…</text>
   </g>
@@ -15,25 +16,46 @@
   <text x="203" y="20" text-anchor="middle" font-family="ui-sans-serif,system-ui,sans-serif" font-size="7.5" font-weight="600" fill="#ffffff">STANDARD</text>
   <line x1="12" y1="30" x2="228" y2="30" stroke="#dfd7c9" stroke-width="1"/>
 
-  <g stroke="#cfc6b5" stroke-width="0.7" stroke-dasharray="2 2">
-    <line x1="38" y1="84" x2="218" y2="84"/>
-    <line x1="38" y1="142" x2="218" y2="142"/>
-  </g>
-  <line x1="18" y1="148" x2="222" y2="148" stroke="#7e7365" stroke-width="1.4"/>
-  <line x1="120" y1="38" x2="120" y2="148" stroke="#9b5c22" stroke-opacity="0.2" stroke-width="0.8" stroke-dasharray="3 3"/>
+  <!-- Outer 29m calibrated chamber envelope -->
+  <rect x="52" y="46" width="136" height="98" rx="2" fill="#f8ecdc" fill-opacity="0.45" stroke="#9b5c22" stroke-opacity="0.45" stroke-width="1" stroke-dasharray="3 2.5"/>
 
-  <rect x="74" y="84" width="92" height="64" fill="none" stroke="#9b5c22" stroke-opacity="0.35" stroke-width="0.9" stroke-dasharray="3 3" rx="2"/>
-  <rect x="93.0" y="141.4" width="54" height="6.6" fill="#f8ecdc" stroke="#9b5c22" stroke-width="1.1"/><path d="M85.0,144.4 Q120,136.4 155.0,144.4 L147.0,147.4 L93.0,147.4Z" fill="#9b5c22" fill-opacity="0.22" stroke="#9b5c22" stroke-width="1"/><rect x="97.0" y="133.6" width="46" height="6.6" fill="#f8ecdc" stroke="#9b5c22" stroke-width="1.1"/><path d="M89.0,136.6 Q120,128.6 151.0,136.6 L143.0,139.6 L97.0,139.6Z" fill="#9b5c22" fill-opacity="0.22" stroke="#9b5c22" stroke-width="1"/><rect x="101.0" y="125.8" width="38" height="6.6" fill="#f8ecdc" stroke="#9b5c22" stroke-width="1.1"/><path d="M93.0,128.8 Q120,120.8 147.0,128.8 L139.0,131.8 L101.0,131.8Z" fill="#9b5c22" fill-opacity="0.22" stroke="#9b5c22" stroke-width="1"/><rect x="105.0" y="118.0" width="30" height="6.6" fill="#f8ecdc" stroke="#9b5c22" stroke-width="1.1"/><path d="M97.0,121.0 Q120,113.0 143.0,121.0 L135.0,124.0 L105.0,124.0Z" fill="#9b5c22" fill-opacity="0.22" stroke="#9b5c22" stroke-width="1"/><rect x="109.0" y="111.0" width="22" height="6.6" fill="#f8ecdc" stroke="#9b5c22" stroke-width="1.1"/><path d="M101.0,114.0 Q120,106.0 139.0,114.0 L131.0,117.0 L109.0,117.0Z" fill="#9b5c22" fill-opacity="0.22" stroke="#9b5c22" stroke-width="1"/><line x1="120" y1="109" x2="120" y2="112.1" stroke="#2c6e5a" stroke-width="2"/>
-
-  <g stroke="#6c6255" stroke-width="0.8">
-    <line x1="42" y1="84" x2="42" y2="148"/>
-    <line x1="39" y1="84" x2="45" y2="84"/>
-    <line x1="39" y1="142" x2="45" y2="142"/>
-    <line x1="39" y1="148" x2="45" y2="148"/>
+  <!-- Perspective corridor sightlines converging toward exit portal -->
+  <g stroke="#9b5c22" stroke-opacity="0.32" stroke-width="0.85">
+    <line x1="78" y1="144" x2="106" y2="144"/>
+    <line x1="162" y1="144" x2="134" y2="144"/>
+    <line x1="78" y1="92" x2="106" y2="108"/>
+    <line x1="162" y1="92" x2="134" y2="108"/>
+    <line x1="120" y1="58" x2="120" y2="95" stroke-dasharray="2 2"/>
   </g>
-  <text x="36" y="87" text-anchor="end" font-family="ui-monospace,monospace" font-size="7.2" fill="#5e564a">65m</text>
-  <text x="36" y="145" text-anchor="end" font-family="ui-monospace,monospace" font-size="7.2" fill="#5e564a">6m</text>
-  <text x="218" y="46" text-anchor="end" font-family="ui-monospace,monospace" font-size="6.8" fill="#6f6659">8k–25k tris</text>
-  <text x="12" y="168" font-family="ui-monospace,monospace" font-size="7.6" fill="#5e564a">ROW 2 COL 2 · 30×30m LOT</text>
-  <text x="228" y="168" text-anchor="end" font-family="ui-monospace,monospace" font-size="7.6" font-weight="600" fill="#9b5c22">OPEN</text>
+
+  <!-- Entry portal masonry wall with arched cutout -->
+  <path d="M62,144 V54 H178 V144 H156 V94 A36,34 0 0 0 84,94 V144 Z" fill="#f8ecdc" stroke="#9b5c22" stroke-width="1.35"/>
+
+  <!-- Archway inner perspective void -->
+  <path d="M84,144 V94 A36,34 0 0 1 156,94 V144 Z" fill="#fffdf8" stroke="#9b5c22" stroke-width="1.2"/>
+
+  <!-- Theme architectural interior silhouette -->
+  
+      <path d="M95,142 Q120,70 145,142" fill="none" stroke="#9b5c22" stroke-width="1.1" opacity="0.6"/>
+      <path d="M104,142 Q120,86 136,142" fill="none" stroke="#9b5c22" stroke-width="0.9" opacity="0.5"/>
+      <path d="M92,142 C96,128 103,124 108,132 C104,136 98,138 92,142 Z" fill="#9b5c22" fill-opacity="0.28"/>
+      <path d="M148,142 C144,128 137,124 132,132 C136,136 142,138 148,142 Z" fill="#9b5c22" fill-opacity="0.28"/>
+
+  <!-- Calibrated distant exit portal archway (Portal N+1) -->
+  <path d="M106,144 V110 A14,13 0 0 1 134,110 V144 Z" fill="#f8ecdc" fill-opacity="0.7" stroke="#9b5c22" stroke-width="1.15"/>
+  <path d="M111,144 V113 A9,8.5 0 0 1 129,113 V144 Z" fill="#f5f1e8" stroke="#2c6e5a" stroke-width="0.9" stroke-dasharray="2 1.5"/>
+
+  <!-- Warm amber portal jamb sconces -->
+  <circle cx="80" cy="108" r="2.7" fill="#2c6e5a"/>
+  <circle cx="160" cy="108" r="2.7" fill="#2c6e5a"/>
+
+  <!-- Datum floor and dimension callouts -->
+  <line x1="18" y1="144" x2="222" y2="144" stroke="#7e7365" stroke-width="1.4"/>
+  <text x="48" y="54" text-anchor="end" font-family="ui-monospace,monospace" font-size="6.8" fill="#5e564a">29m</text>
+  <text x="48" y="96" text-anchor="end" font-family="ui-monospace,monospace" font-size="6.8" fill="#5e564a">8.6m</text>
+  <text x="218" y="45" text-anchor="end" font-family="ui-monospace,monospace" font-size="6.8" fill="#6f6659">Z ±14.5m</text>
+
+  <!-- Footer -->
+  <text x="12" y="168" font-family="ui-monospace,monospace" font-size="7.5" fill="#5e564a">CHAMBER P014 · PORTAL 14 → 15</text>
+  <text x="228" y="168" text-anchor="end" font-family="ui-monospace,monospace" font-size="7.5" font-weight="600" fill="#9b5c22">OPEN</text>
 </svg>

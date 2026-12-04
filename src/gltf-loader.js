@@ -174,6 +174,24 @@ export function parseGlb(arrayBuffer) {
 }
 
 export async function loadPartModel(url) {
+  if (typeof THREE.GLTFLoader === 'function' && typeof document !== 'undefined') {
+    const loader = new THREE.GLTFLoader();
+    const gltf = await loader.loadAsync(url);
+    const root = gltf.scene || new THREE.Group();
+    root.traverse((obj) => {
+      if (obj.isMesh) {
+        obj.castShadow = true;
+        obj.receiveShadow = true;
+        const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+        for (const mat of mats) {
+          if (mat && mat.isMeshStandardMaterial) {
+            mat.envMapIntensity = 1.15;
+          }
+        }
+      }
+    });
+    return root;
+  }
   const res = await fetch(url);
   if (!res.ok) throw new Error(`HTTP ${res.status} for ${url}`);
   if (url.toLowerCase().endsWith('.glb')) {
