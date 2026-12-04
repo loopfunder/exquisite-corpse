@@ -11,12 +11,10 @@
   <header class="topbar">
     <div class="brand">The Infinite Exquisite Corpse</div>
     <nav class="nav-links">
-      <a href="./premiere/">Premiere</a>
-      <a href="#city-model">City model</a>
-      <a href="#plots">All 40 plots</a>
+      <a href="#city-model">3D world</a>
+      <a href="#plots">All 30 chambers</a>
       <a href="#credits">Credits</a>
-      <a href="./MIGRATION.md">Coexistence</a>
-      <a href="./CONTRIBUTING.md">Contribute</a>
+      <a href="https://loopfunder.com/help-build/exquisite-corpse" target="_blank" rel="noopener">Contribute on Loopfunder</a>
       <a href="./docs/FORMAT.md">Format</a>
       <a href="./docs/QUALITY.md">Quality floor</a>
     </nav>
@@ -24,18 +22,18 @@
 
   <section class="hero">
     <div>
-      <p class="eyebrow">Collaborative Architectural City</p>
-      <h1>One shared skyline, modelled in Blender.</h1>
+      <p class="eyebrow">Portal-to-Portal Collaborative 3D World</p>
+      <h1>The Infinite Exquisite Corpse, sculpted in Blender.</h1>
       <p>
-        The same 12 by 10 grid of 30 metre city lots and 12 metre avenues as the original City of Towers,
-        now built from Blender-modelled glTF 2.0 buildings with arches, ribs, domes, glass, and metalwork.
-        The original box city stays live and credited alongside this project.
+        Interlocking architectural chambers stitched end-to-end by calibrated portal frames.
+        Each contributor builds one room in Blender as a self-contained PBR glTF 2.0 bundle
+        that connects seamlessly to its neighbours in a continuous flythrough.
       </p>
-      <div id="city-stats" class="stats-pill">Loading city index...</div>
+      <div id="city-stats" class="stats-pill">Loading chamber chain...</div>
     </div>
     <picture>
       <source media="(max-width: 640px)" srcset="./shots/world-mobile.jpg">
-      <img class="hero-shot" src="./shots/world.jpg" alt="Six Blender-modelled architectural towers on the City of Towers grid">
+      <img class="hero-shot" src="./shots/world.jpg" alt="Brutalist Botanical Conservatory chamber sculpted in Blender for The Infinite Exquisite Corpse">
     </picture>
   </section>
 
@@ -80,18 +78,18 @@
     </section>
 
     <aside id="inspector" class="inspector" aria-live="polite">
-      <p>Select any tower or open lot outline to inspect its dimensions and ticket.</p>
+      <p>Select any chamber or open slot outline to inspect its portal dimensions and ticket.</p>
     </aside>
   </main>
 
   <section id="plots" class="section">
     <div class="section-head">
-      <h2>Opening 40 plots</h2>
+      <h2>Opening 30 chambers</h2>
       <label>
         Filter:
         <select id="tier-filter">
-          <option value="all">All 40 plots</option>
-          <option value="built">Built towers</option>
+          <option value="all">All 30 chambers</option>
+          <option value="built">Built chambers</option>
           <option value="open">Open tickets</option>
           <option value="starter">Starter (light effort)</option>
           <option value="standard">Standard (standard effort)</option>
@@ -104,17 +102,13 @@
 
   <section id="credits" class="section">
     <div class="section-head">
-      <h2>City credits</h2>
+      <h2>Chamber credits</h2>
     </div>
     <div class="credits-grid">
       <div class="credits-box">
-        <h3>Blender City builders</h3>
+        <h3>Chamber builders</h3>
         <ul id="credits-list"></ul>
-      </div>
-      <div class="credits-box">
-        <h3>Founding Box-City builders</h3>
-        <p>The original City of Towers stays live and credited. Early builders carry permanent recognition across both cities.</p>
-        <ul id="box-credits-list"></ul>
+        <ul id="box-credits-list" hidden></ul>
       </div>
     </div>
   </section>
