@@ -1,0 +1,1689 @@
+{
+  "version": 1,
+  "project": "towers-blender",
+  "generated_by": "tools/registry/build-parts-index.mjs",
+  "counts": {
+    "total": 30,
+    "built": 0,
+    "open": 30,
+    "city_plots_total": 120
+  },
+  "credits": [],
+  "box_city_credits": [
+    {
+      "handle": "@msanchezgrice",
+      "plots": [
+        "p001",
+        "p002",
+        "p003",
+        "p004",
+        "p005",
+        "p006",
+        "p007",
+        "p008",
+        "p010",
+        "p011"
+      ],
+      "role": "Founding city steward and early box-city towers"
+    },
+    {
+      "handle": "~sol-builder",
+      "plots": [
+        "p014",
+        "p015",
+        "p025",
+        "p034",
+        "p038"
+      ],
+      "role": "Lantern Loom, Beacon of the Blue Stair, Brass Hinge, Stacklight Library, Night Atlas Theatre"
+    },
+    {
+      "handle": "~sol-seed-a",
+      "plots": [
+        "p016",
+        "p017",
+        "p018"
+      ],
+      "role": "Last Train Signal Box, Moonseed Nursery, The Split Ledger"
+    },
+    {
+      "handle": "~sol-seed-b",
+      "plots": [
+        "p009",
+        "p019",
+        "p020"
+      ],
+      "role": "The Copper Overture, The Cistern Organ, The Saffron Weighhouse"
+    },
+    {
+      "handle": "~sol-tester-2",
+      "plots": [
+        "p012",
+        "p013"
+      ],
+      "role": "The Tide Reader, Swallow Kiln"
+    }
+  ],
+  "items": [
+    {
+      "id": "p001",
+      "item_id": "p001",
+      "title": "Clockwork Observatory Vault",
+      "tier": "starter",
+      "points": 5,
+      "family": "tide-gauge",
+      "built": false,
+      "builder": null,
+      "arrivedAt": null,
+      "plot_center": [
+        -105,
+        0,
+        -84
+      ],
+      "grid": {
+        "row": 0,
+        "col": 0
+      },
+      "height_band": {
+        "min_m": 6,
+        "max_m": 65
+      },
+      "envelope": {
+        "min": [
+          -14.5,
+          -0.01,
+          -14.5
+        ],
+        "max": [
+          14.5,
+          65.02,
+          14.5
+        ]
+      },
+      "preview": "thumbs/slot-p001.svg",
+      "detail": {
+        "summary": "A vaulted brass-and-slate celestial clockroom with rotating armillary rings, dark oak shelving, and twin arched stone portals at Z = -14.5 m and Z = +14.5 m.",
+        "tier": "starter",
+        "effort": {
+          "minutes": 25,
+          "model": "standard",
+          "why": "Sculpted Blender 3D architecture with baked PBR textures and realistic lighting."
+        },
+        "preview": "thumbs/slot-p001.svg",
+        "needs": [
+          "Blender 4+ embedded glTF 2.0 bundle at parts/p001/part.gltf + part.json (<= 2 MiB)",
+          "Realistic non-pastel materials with >= 2 baked PBR image textures",
+          "2,500–65,000 triangles, grounded at Y = 0.0 m, Modal L4 Cycles jury verified"
+        ]
+      },
+      "part": null,
+      "geometry": null
+    },
+    {
+      "id": "p002",
+      "item_id": "p002",
+      "title": "Submerged Art Deco Metro Hall",
+      "tier": "starter",
+      "points": 5,
+      "family": "tide-gauge",
+      "built": false,
+      "builder": null,
+      "arrivedAt": null,
+      "plot_center": [
+        -63,
+        0,
+        -84
+      ],
+      "grid": {
+        "row": 0,
+        "col": 1
+      },
+      "height_band": {
+        "min_m": 6,
+        "max_m": 65
+      },
+      "envelope": {
+        "min": [
+          -14.5,
+          -0.01,
+          -14.5
+        ],
+        "max": [
+          14.5,
+          65.02,
+          14.5
+        ]
+      },
+      "preview": "thumbs/slot-p002.svg",
+      "detail": {
+        "summary": "Flooded dark-granite subway concourse with tarnished brass turnstiles, tiled ribs, warm tungsten sconces, and aligned front/back tunnel portals.",
+        "tier": "starter",
+        "effort": {
+          "minutes": 25,
+          "model": "standard",
+          "why": "Sculpted Blender 3D architecture with baked PBR textures and realistic lighting."
+        },
+        "preview": "thumbs/slot-p002.svg",
+        "needs": [
+          "Blender 4+ embedded glTF 2.0 bundle at parts/p002/part.gltf + part.json (<= 2 MiB)",
+          "Realistic non-pastel materials with >= 2 baked PBR image textures",
+          "2,500–65,000 triangles, grounded at Y = 0.0 m, Modal L4 Cycles jury verified"
+        ]
+      },
+      "part": null,
+      "geometry": null
+    },
+    {
+      "id": "p003",
+      "item_id": "p003",
+      "title": "Brutalist Botanical Conservatory",
+      "tier": "starter",
+      "points": 5,
+      "family": "tide-gauge",
+      "built": false,
+      "builder": null,
+      "arrivedAt": null,
+      "plot_center": [
+        -21,
+        0,
+        -84
+      ],
+      "grid": {
+        "row": 0,
+        "col": 2
+      },
+      "height_band": {
+        "min_m": 6,
+        "max_m": 65
+      },
+      "envelope": {
+        "min": [
+          -14.5,
+          -0.01,
+          -14.5
+        ],
+        "max": [
+          14.5,
+          65.02,
+          14.5
+        ]
+      },
+      "preview": "thumbs/slot-p003.svg",
+      "detail": {
+        "summary": "Board-formed concrete ribs arching over terraced iron planters, deep emerald fern beds, and rain-streaked skylights framing the central sightline.",
+        "tier": "starter",
+        "effort": {
+          "minutes": 25,
+          "model": "standard",
+          "why": "Sculpted Blender 3D architecture with baked PBR textures and realistic lighting."
+        },
+        "preview": "thumbs/slot-p003.svg",
+        "needs": [
+          "Blender 4+ embedded glTF 2.0 bundle at parts/p003/part.gltf + part.json (<= 2 MiB)",
+          "Realistic non-pastel materials with >= 2 baked PBR image textures",
+          "2,500–65,000 triangles, grounded at Y = 0.0 m, Modal L4 Cycles jury verified"
+        ]
+      },
+      "part": null,
+      "geometry": null
+    },
+    {
+      "id": "p004",
+      "item_id": "p004",
+      "title": "Alchemist Glassworks Foundry",
+      "tier": "starter",
+      "points": 5,
+      "family": "tide-gauge",
+      "built": false,
+      "builder": null,
+      "arrivedAt": null,
+      "plot_center": [
+        21,
+        0,
+        -84
+      ],
+      "grid": {
+        "row": 0,
+        "col": 3
+      },
+      "height_band": {
+        "min_m": 6,
+        "max_m": 65
+      },
+      "envelope": {
+        "min": [
+          -14.5,
+          -0.01,
+          -14.5
+        ],
+        "max": [
+          14.5,
+          65.02,
+          14.5
+        ]
+      },
+      "preview": "thumbs/slot-p004.svg",
+      "detail": {
+        "summary": "Brick-and-cast-iron kiln gallery with hand-blown amber retorts, soot-patinated copper flues, and a glowing forge hearth along the central walkway.",
+        "tier": "starter",
+        "effort": {
+          "minutes": 25,
+          "model": "standard",
+          "why": "Sculpted Blender 3D architecture with baked PBR textures and realistic lighting."
+        },
+        "preview": "thumbs/slot-p004.svg",
+        "needs": [
+          "Blender 4+ embedded glTF 2.0 bundle at parts/p004/part.gltf + part.json (<= 2 MiB)",
+          "Realistic non-pastel materials with >= 2 baked PBR image textures",
+          "2,500–65,000 triangles, grounded at Y = 0.0 m, Modal L4 Cycles jury verified"
+        ]
+      },
+      "part": null,
+      "geometry": null
+    },
+    {
+      "id": "p005",
+      "item_id": "p005",
+      "title": "Cathedral of Sunken Bells",
+      "tier": "starter",
+      "points": 5,
+      "family": "tide-gauge",
+      "built": false,
+      "builder": null,
+      "arrivedAt": null,
+      "plot_center": [
+        63,
+        0,
+        -84
+      ],
+      "grid": {
+        "row": 0,
+        "col": 4
+      },
+      "height_band": {
+        "min_m": 6,
+        "max_m": 65
+      },
+      "envelope": {
+        "min": [
+          -14.5,
+          -0.01,
+          -14.5
+        ],
+        "max": [
+          14.5,
+          65.02,
+          14.5
+        ]
+      },
+      "preview": "thumbs/slot-p005.svg",
+      "detail": {
+        "summary": "Vaulted weathered-limestone nave hung with patinated bronze bells, heavy timber trusses, and raking clerestory light down the axis.",
+        "tier": "starter",
+        "effort": {
+          "minutes": 25,
+          "model": "standard",
+          "why": "Sculpted Blender 3D architecture with baked PBR textures and realistic lighting."
+        },
+        "preview": "thumbs/slot-p005.svg",
+        "needs": [
+          "Blender 4+ embedded glTF 2.0 bundle at parts/p005/part.gltf + part.json (<= 2 MiB)",
+          "Realistic non-pastel materials with >= 2 baked PBR image textures",
+          "2,500–65,000 triangles, grounded at Y = 0.0 m, Modal L4 Cycles jury verified"
+        ]
+      },
+      "part": null,
+      "geometry": null
+    },
+    {
+      "id": "p006",
+      "item_id": "p006",
+      "title": "Noir Rainy Arcade Passage",
+      "tier": "starter",
+      "points": 5,
+      "family": "tide-gauge",
+      "built": false,
+      "builder": null,
+      "arrivedAt": null,
+      "plot_center": [
+        105,
+        0,
+        -84
+      ],
+      "grid": {
+        "row": 0,
+        "col": 5
+      },
+      "height_band": {
+        "min_m": 6,
+        "max_m": 65
+      },
+      "envelope": {
+        "min": [
+          -14.5,
+          -0.01,
+          -14.5
+        ],
+        "max": [
+          14.5,
+          65.02,
+          14.5
+        ]
+      },
+      "preview": "thumbs/slot-p006.svg",
+      "detail": {
+        "summary": "1930s iron-and-glass shopping arcade with wet cobblestone floor, mahogany shopfronts, wrought-iron lamp standards, and receding barrel vaults.",
+        "tier": "starter",
+        "effort": {
+          "minutes": 25,
+          "model": "standard",
+          "why": "Sculpted Blender 3D architecture with baked PBR textures and realistic lighting."
+        },
+        "preview": "thumbs/slot-p006.svg",
+        "needs": [
+          "Blender 4+ embedded glTF 2.0 bundle at parts/p006/part.gltf + part.json (<= 2 MiB)",
+          "Realistic non-pastel materials with >= 2 baked PBR image textures",
+          "2,500–65,000 triangles, grounded at Y = 0.0 m, Modal L4 Cycles jury verified"
+        ]
+      },
+      "part": null,
+      "geometry": null
+    },
+    {
+      "id": "p007",
+      "item_id": "p007",
+      "title": "Basalt Canyon Monolith Gate",
+      "tier": "starter",
+      "points": 5,
+      "family": "tide-gauge",
+      "built": false,
+      "builder": null,
+      "arrivedAt": null,
+      "plot_center": [
+        -105,
+        0,
+        -42
+      ],
+      "grid": {
+        "row": 1,
+        "col": 0
+      },
+      "height_band": {
+        "min_m": 6,
+        "max_m": 65
+      },
+      "envelope": {
+        "min": [
+          -14.5,
+          -0.01,
+          -14.5
+        ],
+        "max": [
+          14.5,
+          65.02,
+          14.5
+        ]
+      },
+      "preview": "thumbs/slot-p007.svg",
+      "detail": {
+        "summary": "Hexagonal dark basalt columns framing a carved obsidian causeway, weathered bronze braziers, and stepped stone thresholds.",
+        "tier": "starter",
+        "effort": {
+          "minutes": 25,
+          "model": "standard",
+          "why": "Sculpted Blender 3D architecture with baked PBR textures and realistic lighting."
+        },
+        "preview": "thumbs/slot-p007.svg",
+        "needs": [
+          "Blender 4+ embedded glTF 2.0 bundle at parts/p007/part.gltf + part.json (<= 2 MiB)",
+          "Realistic non-pastel materials with >= 2 baked PBR image textures",
+          "2,500–65,000 triangles, grounded at Y = 0.0 m, Modal L4 Cycles jury verified"
+        ]
+      },
+      "part": null,
+      "geometry": null
+    },
+    {
+      "id": "p008",
+      "item_id": "p008",
+      "title": "Zero-G Orbital Airlock Gallery",
+      "tier": "starter",
+      "points": 5,
+      "family": "tide-gauge",
+      "built": false,
+      "builder": null,
+      "arrivedAt": null,
+      "plot_center": [
+        -63,
+        0,
+        -42
+      ],
+      "grid": {
+        "row": 1,
+        "col": 1
+      },
+      "height_band": {
+        "min_m": 6,
+        "max_m": 65
+      },
+      "envelope": {
+        "min": [
+          -14.5,
+          -0.01,
+          -14.5
+        ],
+        "max": [
+          14.5,
+          65.02,
+          14.5
+        ]
+      },
+      "preview": "thumbs/slot-p008.svg",
+      "detail": {
+        "summary": "Riveted titanium bulkhead corridor with yellow-black caution striping, recessed telemetry racks, and pressurized circular hatch rings.",
+        "tier": "starter",
+        "effort": {
+          "minutes": 25,
+          "model": "standard",
+          "why": "Sculpted Blender 3D architecture with baked PBR textures and realistic lighting."
+        },
+        "preview": "thumbs/slot-p008.svg",
+        "needs": [
+          "Blender 4+ embedded glTF 2.0 bundle at parts/p008/part.gltf + part.json (<= 2 MiB)",
+          "Realistic non-pastel materials with >= 2 baked PBR image textures",
+          "2,500–65,000 triangles, grounded at Y = 0.0 m, Modal L4 Cycles jury verified"
+        ]
+      },
+      "part": null,
+      "geometry": null
+    },
+    {
+      "id": "p009",
+      "item_id": "p009",
+      "title": "Venetian Canal Lock Chamber",
+      "tier": "starter",
+      "points": 5,
+      "family": "tide-gauge",
+      "built": false,
+      "builder": null,
+      "arrivedAt": null,
+      "plot_center": [
+        -21,
+        0,
+        -42
+      ],
+      "grid": {
+        "row": 1,
+        "col": 2
+      },
+      "height_band": {
+        "min_m": 6,
+        "max_m": 65
+      },
+      "envelope": {
+        "min": [
+          -14.5,
+          -0.01,
+          -14.5
+        ],
+        "max": [
+          14.5,
+          65.02,
+          14.5
+        ]
+      },
+      "preview": "thumbs/slot-p009.svg",
+      "detail": {
+        "summary": "Damp Istrian stone lock walls, weathered timber miter gates, iron capstans, and mossy brick arches straddling dark canal water.",
+        "tier": "starter",
+        "effort": {
+          "minutes": 25,
+          "model": "standard",
+          "why": "Sculpted Blender 3D architecture with baked PBR textures and realistic lighting."
+        },
+        "preview": "thumbs/slot-p009.svg",
+        "needs": [
+          "Blender 4+ embedded glTF 2.0 bundle at parts/p009/part.gltf + part.json (<= 2 MiB)",
+          "Realistic non-pastel materials with >= 2 baked PBR image textures",
+          "2,500–65,000 triangles, grounded at Y = 0.0 m, Modal L4 Cycles jury verified"
+        ]
+      },
+      "part": null,
+      "geometry": null
+    },
+    {
+      "id": "p010",
+      "item_id": "p010",
+      "title": "Alpine Cableway Machinery Hall",
+      "tier": "starter",
+      "points": 5,
+      "family": "tide-gauge",
+      "built": false,
+      "builder": null,
+      "arrivedAt": null,
+      "plot_center": [
+        21,
+        0,
+        -42
+      ],
+      "grid": {
+        "row": 1,
+        "col": 3
+      },
+      "height_band": {
+        "min_m": 6,
+        "max_m": 65
+      },
+      "envelope": {
+        "min": [
+          -14.5,
+          -0.01,
+          -14.5
+        ],
+        "max": [
+          14.5,
+          65.02,
+          14.5
+        ]
+      },
+      "preview": "thumbs/slot-p010.svg",
+      "detail": {
+        "summary": "Exposed cast-iron bullwheels, braided steel haul cables, riveted steel gantry trusses, and timber-panelled control booths.",
+        "tier": "starter",
+        "effort": {
+          "minutes": 25,
+          "model": "standard",
+          "why": "Sculpted Blender 3D architecture with baked PBR textures and realistic lighting."
+        },
+        "preview": "thumbs/slot-p010.svg",
+        "needs": [
+          "Blender 4+ embedded glTF 2.0 bundle at parts/p010/part.gltf + part.json (<= 2 MiB)",
+          "Realistic non-pastel materials with >= 2 baked PBR image textures",
+          "2,500–65,000 triangles, grounded at Y = 0.0 m, Modal L4 Cycles jury verified"
+        ]
+      },
+      "part": null,
+      "geometry": null
+    },
+    {
+      "id": "p011",
+      "item_id": "p011",
+      "title": "Library of Endless Iron Stacks",
+      "tier": "standard",
+      "points": 8,
+      "family": "tide-gauge",
+      "built": false,
+      "builder": null,
+      "arrivedAt": null,
+      "plot_center": [
+        63,
+        0,
+        -42
+      ],
+      "grid": {
+        "row": 1,
+        "col": 4
+      },
+      "height_band": {
+        "min_m": 6,
+        "max_m": 65
+      },
+      "envelope": {
+        "min": [
+          -14.5,
+          -0.01,
+          -14.5
+        ],
+        "max": [
+          14.5,
+          65.02,
+          14.5
+        ]
+      },
+      "preview": "thumbs/slot-p011.svg",
+      "detail": {
+        "summary": "Four-tier cast-iron mezzanine bookshelves, spiral wrought-iron stairs, brass desk lamps, and worn marble flagstones along the center aisle.",
+        "tier": "standard",
+        "effort": {
+          "minutes": 45,
+          "model": "heavy",
+          "why": "Sculpted Blender 3D architecture with baked PBR textures and realistic lighting."
+        },
+        "preview": "thumbs/slot-p011.svg",
+        "needs": [
+          "Blender 4+ embedded glTF 2.0 bundle at parts/p011/part.gltf + part.json (<= 2 MiB)",
+          "Realistic non-pastel materials with >= 2 baked PBR image textures",
+          "2,500–65,000 triangles, grounded at Y = 0.0 m, Modal L4 Cycles jury verified"
+        ]
+      },
+      "part": null,
+      "geometry": null
+    },
+    {
+      "id": "p012",
+      "item_id": "p012",
+      "title": "Desert Caravanserai Courtyard",
+      "tier": "standard",
+      "points": 8,
+      "family": "tide-gauge",
+      "built": false,
+      "builder": null,
+      "arrivedAt": null,
+      "plot_center": [
+        105,
+        0,
+        -42
+      ],
+      "grid": {
+        "row": 1,
+        "col": 5
+      },
+      "height_band": {
+        "min_m": 6,
+        "max_m": 65
+      },
+      "envelope": {
+        "min": [
+          -14.5,
+          -0.01,
+          -14.5
+        ],
+        "max": [
+          14.5,
+          65.02,
+          14.5
+        ]
+      },
+      "preview": "thumbs/slot-p012.svg",
+      "detail": {
+        "summary": "Ochre rammed-earth colonnade, carved cedar mashrabiya screens, stone water trough, and deep dramatic noon shadows.",
+        "tier": "standard",
+        "effort": {
+          "minutes": 45,
+          "model": "heavy",
+          "why": "Sculpted Blender 3D architecture with baked PBR textures and realistic lighting."
+        },
+        "preview": "thumbs/slot-p012.svg",
+        "needs": [
+          "Blender 4+ embedded glTF 2.0 bundle at parts/p012/part.gltf + part.json (<= 2 MiB)",
+          "Realistic non-pastel materials with >= 2 baked PBR image textures",
+          "2,500–65,000 triangles, grounded at Y = 0.0 m, Modal L4 Cycles jury verified"
+        ]
+      },
+      "part": null,
+      "geometry": null
+    },
+    {
+      "id": "p013",
+      "item_id": "p013",
+      "title": "Steamship Engine Room Gallery",
+      "tier": "standard",
+      "points": 8,
+      "family": "tide-gauge",
+      "built": false,
+      "builder": null,
+      "arrivedAt": null,
+      "plot_center": [
+        -105,
+        0,
+        0
+      ],
+      "grid": {
+        "row": 2,
+        "col": 0
+      },
+      "height_band": {
+        "min_m": 6,
+        "max_m": 65
+      },
+      "envelope": {
+        "min": [
+          -14.5,
+          -0.01,
+          -14.5
+        ],
+        "max": [
+          14.5,
+          65.02,
+          14.5
+        ]
+      },
+      "preview": "thumbs/slot-p013.svg",
+      "detail": {
+        "summary": "Polished brass pistons, riveted green-grey cast-iron cylinders, perforated steel catwalks, and analog pressure gauges.",
+        "tier": "standard",
+        "effort": {
+          "minutes": 45,
+          "model": "heavy",
+          "why": "Sculpted Blender 3D architecture with baked PBR textures and realistic lighting."
+        },
+        "preview": "thumbs/slot-p013.svg",
+        "needs": [
+          "Blender 4+ embedded glTF 2.0 bundle at parts/p013/part.gltf + part.json (<= 2 MiB)",
+          "Realistic non-pastel materials with >= 2 baked PBR image textures",
+          "2,500–65,000 triangles, grounded at Y = 0.0 m, Modal L4 Cycles jury verified"
+        ]
+      },
+      "part": null,
+      "geometry": null
+    },
+    {
+      "id": "p014",
+      "item_id": "p014",
+      "title": "Kyoto Cedar Torii Shrine Walk",
+      "tier": "standard",
+      "points": 8,
+      "family": "tide-gauge",
+      "built": false,
+      "builder": null,
+      "arrivedAt": null,
+      "plot_center": [
+        -63,
+        0,
+        0
+      ],
+      "grid": {
+        "row": 2,
+        "col": 1
+      },
+      "height_band": {
+        "min_m": 6,
+        "max_m": 65
+      },
+      "envelope": {
+        "min": [
+          -14.5,
+          -0.01,
+          -14.5
+        ],
+        "max": [
+          14.5,
+          65.02,
+          14.5
+        ]
+      },
+      "preview": "thumbs/slot-p014.svg",
+      "detail": {
+        "summary": "Weathered vermilion timber gates, dark volcanic stone lanterns, mossy cedar-bark roofs, and raked basalt gravel path.",
+        "tier": "standard",
+        "effort": {
+          "minutes": 45,
+          "model": "heavy",
+          "why": "Sculpted Blender 3D architecture with baked PBR textures and realistic lighting."
+        },
+        "preview": "thumbs/slot-p014.svg",
+        "needs": [
+          "Blender 4+ embedded glTF 2.0 bundle at parts/p014/part.gltf + part.json (<= 2 MiB)",
+          "Realistic non-pastel materials with >= 2 baked PBR image textures",
+          "2,500–65,000 triangles, grounded at Y = 0.0 m, Modal L4 Cycles jury verified"
+        ]
+      },
+      "part": null,
+      "geometry": null
+    },
+    {
+      "id": "p015",
+      "item_id": "p015",
+      "title": "Deep-Sea Bathysphere Drydock",
+      "tier": "standard",
+      "points": 8,
+      "family": "tide-gauge",
+      "built": false,
+      "builder": null,
+      "arrivedAt": null,
+      "plot_center": [
+        -21,
+        0,
+        0
+      ],
+      "grid": {
+        "row": 2,
+        "col": 2
+      },
+      "height_band": {
+        "min_m": 6,
+        "max_m": 65
+      },
+      "envelope": {
+        "min": [
+          -14.5,
+          -0.01,
+          -14.5
+        ],
+        "max": [
+          14.5,
+          65.02,
+          14.5
+        ]
+      },
+      "preview": "thumbs/slot-p015.svg",
+      "detail": {
+        "summary": "Heavy riveted steel hull cradles, amber diving lamps, pressure-hull viewports, and coiled braided mooring chains.",
+        "tier": "standard",
+        "effort": {
+          "minutes": 45,
+          "model": "heavy",
+          "why": "Sculpted Blender 3D architecture with baked PBR textures and realistic lighting."
+        },
+        "preview": "thumbs/slot-p015.svg",
+        "needs": [
+          "Blender 4+ embedded glTF 2.0 bundle at parts/p015/part.gltf + part.json (<= 2 MiB)",
+          "Realistic non-pastel materials with >= 2 baked PBR image textures",
+          "2,500–65,000 triangles, grounded at Y = 0.0 m, Modal L4 Cycles jury verified"
+        ]
+      },
+      "part": null,
+      "geometry": null
+    },
+    {
+      "id": "p016",
+      "item_id": "p016",
+      "title": "Roman Cistern Basilica",
+      "tier": "standard",
+      "points": 8,
+      "family": "tide-gauge",
+      "built": false,
+      "builder": null,
+      "arrivedAt": null,
+      "plot_center": [
+        21,
+        0,
+        0
+      ],
+      "grid": {
+        "row": 2,
+        "col": 3
+      },
+      "height_band": {
+        "min_m": 6,
+        "max_m": 65
+      },
+      "envelope": {
+        "min": [
+          -14.5,
+          -0.01,
+          -14.5
+        ],
+        "max": [
+          14.5,
+          65.02,
+          14.5
+        ]
+      },
+      "preview": "thumbs/slot-p016.svg",
+      "detail": {
+        "summary": "Receding forest of fluted marble columns rising from dark mirror-still water, brick groined vaults, and carved Medusa plinths.",
+        "tier": "standard",
+        "effort": {
+          "minutes": 45,
+          "model": "heavy",
+          "why": "Sculpted Blender 3D architecture with baked PBR textures and realistic lighting."
+        },
+        "preview": "thumbs/slot-p016.svg",
+        "needs": [
+          "Blender 4+ embedded glTF 2.0 bundle at parts/p016/part.gltf + part.json (<= 2 MiB)",
+          "Realistic non-pastel materials with >= 2 baked PBR image textures",
+          "2,500–65,000 triangles, grounded at Y = 0.0 m, Modal L4 Cycles jury verified"
+        ]
+      },
+      "part": null,
+      "geometry": null
+    },
+    {
+      "id": "p017",
+      "item_id": "p017",
+      "title": "Mid-Century Radio Telescope Deck",
+      "tier": "standard",
+      "points": 8,
+      "family": "tide-gauge",
+      "built": false,
+      "builder": null,
+      "arrivedAt": null,
+      "plot_center": [
+        63,
+        0,
+        0
+      ],
+      "grid": {
+        "row": 2,
+        "col": 4
+      },
+      "height_band": {
+        "min_m": 6,
+        "max_m": 65
+      },
+      "envelope": {
+        "min": [
+          -14.5,
+          -0.01,
+          -14.5
+        ],
+        "max": [
+          14.5,
+          65.02,
+          14.5
+        ]
+      },
+      "preview": "thumbs/slot-p017.svg",
+      "detail": {
+        "summary": "Concrete parabolic support piers, brushed aluminum waveguide conduits, walnut control consoles, and louvered steel sunshades.",
+        "tier": "standard",
+        "effort": {
+          "minutes": 45,
+          "model": "heavy",
+          "why": "Sculpted Blender 3D architecture with baked PBR textures and realistic lighting."
+        },
+        "preview": "thumbs/slot-p017.svg",
+        "needs": [
+          "Blender 4+ embedded glTF 2.0 bundle at parts/p017/part.gltf + part.json (<= 2 MiB)",
+          "Realistic non-pastel materials with >= 2 baked PBR image textures",
+          "2,500–65,000 triangles, grounded at Y = 0.0 m, Modal L4 Cycles jury verified"
+        ]
+      },
+      "part": null,
+      "geometry": null
+    },
+    {
+      "id": "p018",
+      "item_id": "p018",
+      "title": "Forgotten Clocktower Belfry",
+      "tier": "standard",
+      "points": 8,
+      "family": "tide-gauge",
+      "built": false,
+      "builder": null,
+      "arrivedAt": null,
+      "plot_center": [
+        105,
+        0,
+        0
+      ],
+      "grid": {
+        "row": 2,
+        "col": 5
+      },
+      "height_band": {
+        "min_m": 6,
+        "max_m": 65
+      },
+      "envelope": {
+        "min": [
+          -14.5,
+          -0.01,
+          -14.5
+        ],
+        "max": [
+          14.5,
+          65.02,
+          14.5
+        ]
+      },
+      "preview": "thumbs/slot-p018.svg",
+      "detail": {
+        "summary": "Massive oak beams, translucent frosted-glass clock faces backlit in warm amber, iron escapement gears, and stone spiral stairs.",
+        "tier": "standard",
+        "effort": {
+          "minutes": 45,
+          "model": "heavy",
+          "why": "Sculpted Blender 3D architecture with baked PBR textures and realistic lighting."
+        },
+        "preview": "thumbs/slot-p018.svg",
+        "needs": [
+          "Blender 4+ embedded glTF 2.0 bundle at parts/p018/part.gltf + part.json (<= 2 MiB)",
+          "Realistic non-pastel materials with >= 2 baked PBR image textures",
+          "2,500–65,000 triangles, grounded at Y = 0.0 m, Modal L4 Cycles jury verified"
+        ]
+      },
+      "part": null,
+      "geometry": null
+    },
+    {
+      "id": "p019",
+      "item_id": "p019",
+      "title": "Nordic Timber Boathouse Slip",
+      "tier": "standard",
+      "points": 8,
+      "family": "tide-gauge",
+      "built": false,
+      "builder": null,
+      "arrivedAt": null,
+      "plot_center": [
+        -105,
+        0,
+        42
+      ],
+      "grid": {
+        "row": 3,
+        "col": 0
+      },
+      "height_band": {
+        "min_m": 6,
+        "max_m": 65
+      },
+      "envelope": {
+        "min": [
+          -14.5,
+          -0.01,
+          -14.5
+        ],
+        "max": [
+          14.5,
+          65.02,
+          14.5
+        ]
+      },
+      "preview": "thumbs/slot-p019.svg",
+      "detail": {
+        "summary": "Tarred pine cladding, exposed mortise-and-tenon roof trusses, clinker-built wooden skiff hull on cradles, and granite quay walls.",
+        "tier": "standard",
+        "effort": {
+          "minutes": 45,
+          "model": "heavy",
+          "why": "Sculpted Blender 3D architecture with baked PBR textures and realistic lighting."
+        },
+        "preview": "thumbs/slot-p019.svg",
+        "needs": [
+          "Blender 4+ embedded glTF 2.0 bundle at parts/p019/part.gltf + part.json (<= 2 MiB)",
+          "Realistic non-pastel materials with >= 2 baked PBR image textures",
+          "2,500–65,000 triangles, grounded at Y = 0.0 m, Modal L4 Cycles jury verified"
+        ]
+      },
+      "part": null,
+      "geometry": null
+    },
+    {
+      "id": "p020",
+      "item_id": "p020",
+      "title": "Victorian Natural History Nave",
+      "tier": "standard",
+      "points": 8,
+      "family": "tide-gauge",
+      "built": false,
+      "builder": null,
+      "arrivedAt": null,
+      "plot_center": [
+        -63,
+        0,
+        42
+      ],
+      "grid": {
+        "row": 3,
+        "col": 1
+      },
+      "height_band": {
+        "min_m": 6,
+        "max_m": 65
+      },
+      "envelope": {
+        "min": [
+          -14.5,
+          -0.01,
+          -14.5
+        ],
+        "max": [
+          14.5,
+          65.02,
+          14.5
+        ]
+      },
+      "preview": "thumbs/slot-p020.svg",
+      "detail": {
+        "summary": "Cast-iron ribbed gallery housing articulated fossil mounts, mahogany display vitrines, and geometric encaustic floor tiles.",
+        "tier": "standard",
+        "effort": {
+          "minutes": 45,
+          "model": "heavy",
+          "why": "Sculpted Blender 3D architecture with baked PBR textures and realistic lighting."
+        },
+        "preview": "thumbs/slot-p020.svg",
+        "needs": [
+          "Blender 4+ embedded glTF 2.0 bundle at parts/p020/part.gltf + part.json (<= 2 MiB)",
+          "Realistic non-pastel materials with >= 2 baked PBR image textures",
+          "2,500–65,000 triangles, grounded at Y = 0.0 m, Modal L4 Cycles jury verified"
+        ]
+      },
+      "part": null,
+      "geometry": null
+    },
+    {
+      "id": "p021",
+      "item_id": "p021",
+      "title": "Salt Mine Cathedral Hall",
+      "tier": "showcase",
+      "points": 12,
+      "family": "tide-gauge",
+      "built": false,
+      "builder": null,
+      "arrivedAt": null,
+      "plot_center": [
+        -21,
+        0,
+        42
+      ],
+      "grid": {
+        "row": 3,
+        "col": 2
+      },
+      "height_band": {
+        "min_m": 6,
+        "max_m": 65
+      },
+      "envelope": {
+        "min": [
+          -14.5,
+          -0.01,
+          -14.5
+        ],
+        "max": [
+          14.5,
+          65.02,
+          14.5
+        ]
+      },
+      "preview": "thumbs/slot-p021.svg",
+      "detail": {
+        "summary": "Carved dark rock-salt pillars, hanging wrought-iron chandeliers, timber pit props, and narrow-gauge ore rail tracks.",
+        "tier": "showcase",
+        "effort": {
+          "minutes": 45,
+          "model": "heavy",
+          "why": "Sculpted Blender 3D architecture with baked PBR textures and realistic lighting."
+        },
+        "preview": "thumbs/slot-p021.svg",
+        "needs": [
+          "Blender 4+ embedded glTF 2.0 bundle at parts/p021/part.gltf + part.json (<= 2 MiB)",
+          "Realistic non-pastel materials with >= 2 baked PBR image textures",
+          "2,500–65,000 triangles, grounded at Y = 0.0 m, Modal L4 Cycles jury verified"
+        ]
+      },
+      "part": null,
+      "geometry": null
+    },
+    {
+      "id": "p022",
+      "item_id": "p022",
+      "title": "Cybernetic Server Monolith Vault",
+      "tier": "showcase",
+      "points": 12,
+      "family": "tide-gauge",
+      "built": false,
+      "builder": null,
+      "arrivedAt": null,
+      "plot_center": [
+        21,
+        0,
+        42
+      ],
+      "grid": {
+        "row": 3,
+        "col": 3
+      },
+      "height_band": {
+        "min_m": 6,
+        "max_m": 65
+      },
+      "envelope": {
+        "min": [
+          -14.5,
+          -0.01,
+          -14.5
+        ],
+        "max": [
+          14.5,
+          65.02,
+          14.5
+        ]
+      },
+      "preview": "thumbs/slot-p022.svg",
+      "detail": {
+        "summary": "Matte-black anodized server towers, copper busbars, cool recessed floor grilles, and brushed-steel cable trays.",
+        "tier": "showcase",
+        "effort": {
+          "minutes": 45,
+          "model": "heavy",
+          "why": "Sculpted Blender 3D architecture with baked PBR textures and realistic lighting."
+        },
+        "preview": "thumbs/slot-p022.svg",
+        "needs": [
+          "Blender 4+ embedded glTF 2.0 bundle at parts/p022/part.gltf + part.json (<= 2 MiB)",
+          "Realistic non-pastel materials with >= 2 baked PBR image textures",
+          "2,500–65,000 triangles, grounded at Y = 0.0 m, Modal L4 Cycles jury verified"
+        ]
+      },
+      "part": null,
+      "geometry": null
+    },
+    {
+      "id": "p023",
+      "item_id": "p023",
+      "title": "Moroccan Tannery Archway",
+      "tier": "showcase",
+      "points": 12,
+      "family": "tide-gauge",
+      "built": false,
+      "builder": null,
+      "arrivedAt": null,
+      "plot_center": [
+        63,
+        0,
+        42
+      ],
+      "grid": {
+        "row": 3,
+        "col": 4
+      },
+      "height_band": {
+        "min_m": 6,
+        "max_m": 65
+      },
+      "envelope": {
+        "min": [
+          -14.5,
+          -0.01,
+          -14.5
+        ],
+        "max": [
+          14.5,
+          65.02,
+          14.5
+        ]
+      },
+      "preview": "thumbs/slot-p023.svg",
+      "detail": {
+        "summary": "Limestone horseshoe arches overlooking stepped stone dye vats in rich indigo, ochre, saffron, and terracotta pigments.",
+        "tier": "showcase",
+        "effort": {
+          "minutes": 45,
+          "model": "heavy",
+          "why": "Sculpted Blender 3D architecture with baked PBR textures and realistic lighting."
+        },
+        "preview": "thumbs/slot-p023.svg",
+        "needs": [
+          "Blender 4+ embedded glTF 2.0 bundle at parts/p023/part.gltf + part.json (<= 2 MiB)",
+          "Realistic non-pastel materials with >= 2 baked PBR image textures",
+          "2,500–65,000 triangles, grounded at Y = 0.0 m, Modal L4 Cycles jury verified"
+        ]
+      },
+      "part": null,
+      "geometry": null
+    },
+    {
+      "id": "p024",
+      "item_id": "p024",
+      "title": "Abandoned Planetarium Dome",
+      "tier": "showcase",
+      "points": 12,
+      "family": "tide-gauge",
+      "built": false,
+      "builder": null,
+      "arrivedAt": null,
+      "plot_center": [
+        105,
+        0,
+        42
+      ],
+      "grid": {
+        "row": 3,
+        "col": 5
+      },
+      "height_band": {
+        "min_m": 6,
+        "max_m": 65
+      },
+      "envelope": {
+        "min": [
+          -14.5,
+          -0.01,
+          -14.5
+        ],
+        "max": [
+          14.5,
+          65.02,
+          14.5
+        ]
+      },
+      "preview": "thumbs/slot-p024.svg",
+      "detail": {
+        "summary": "Perforated dark acoustic dome ribs, central dumbbell star projector in matte black enamel and chrome, and tiered walnut benches.",
+        "tier": "showcase",
+        "effort": {
+          "minutes": 45,
+          "model": "heavy",
+          "why": "Sculpted Blender 3D architecture with baked PBR textures and realistic lighting."
+        },
+        "preview": "thumbs/slot-p024.svg",
+        "needs": [
+          "Blender 4+ embedded glTF 2.0 bundle at parts/p024/part.gltf + part.json (<= 2 MiB)",
+          "Realistic non-pastel materials with >= 2 baked PBR image textures",
+          "2,500–65,000 triangles, grounded at Y = 0.0 m, Modal L4 Cycles jury verified"
+        ]
+      },
+      "part": null,
+      "geometry": null
+    },
+    {
+      "id": "p025",
+      "item_id": "p025",
+      "title": "Iron Foundry Crane Bay",
+      "tier": "showcase",
+      "points": 12,
+      "family": "tide-gauge",
+      "built": false,
+      "builder": null,
+      "arrivedAt": null,
+      "plot_center": [
+        -105,
+        0,
+        84
+      ],
+      "grid": {
+        "row": 4,
+        "col": 0
+      },
+      "height_band": {
+        "min_m": 6,
+        "max_m": 65
+      },
+      "envelope": {
+        "min": [
+          -14.5,
+          -0.01,
+          -14.5
+        ],
+        "max": [
+          14.5,
+          65.02,
+          14.5
+        ]
+      },
+      "preview": "thumbs/slot-p025.svg",
+      "detail": {
+        "summary": "Overhead bridge crane on riveted I-beams, refractory brick ladles, blackened sand-casting molds, and tall industrial clerestory sashes.",
+        "tier": "showcase",
+        "effort": {
+          "minutes": 45,
+          "model": "heavy",
+          "why": "Sculpted Blender 3D architecture with baked PBR textures and realistic lighting."
+        },
+        "preview": "thumbs/slot-p025.svg",
+        "needs": [
+          "Blender 4+ embedded glTF 2.0 bundle at parts/p025/part.gltf + part.json (<= 2 MiB)",
+          "Realistic non-pastel materials with >= 2 baked PBR image textures",
+          "2,500–65,000 triangles, grounded at Y = 0.0 m, Modal L4 Cycles jury verified"
+        ]
+      },
+      "part": null,
+      "geometry": null
+    },
+    {
+      "id": "p026",
+      "item_id": "p026",
+      "title": "Glacier Ice-Core Research Tunnel",
+      "tier": "showcase",
+      "points": 12,
+      "family": "tide-gauge",
+      "built": false,
+      "builder": null,
+      "arrivedAt": null,
+      "plot_center": [
+        -63,
+        0,
+        84
+      ],
+      "grid": {
+        "row": 4,
+        "col": 1
+      },
+      "height_band": {
+        "min_m": 6,
+        "max_m": 65
+      },
+      "envelope": {
+        "min": [
+          -14.5,
+          -0.01,
+          -14.5
+        ],
+        "max": [
+          14.5,
+          65.02,
+          14.5
+        ]
+      },
+      "preview": "thumbs/slot-p026.svg",
+      "detail": {
+        "summary": "Reinforced steel arch ribs cutting through layered blue-white ice walls, stainless core racks, and warm halogen work cages.",
+        "tier": "showcase",
+        "effort": {
+          "minutes": 45,
+          "model": "heavy",
+          "why": "Sculpted Blender 3D architecture with baked PBR textures and realistic lighting."
+        },
+        "preview": "thumbs/slot-p026.svg",
+        "needs": [
+          "Blender 4+ embedded glTF 2.0 bundle at parts/p026/part.gltf + part.json (<= 2 MiB)",
+          "Realistic non-pastel materials with >= 2 baked PBR image textures",
+          "2,500–65,000 triangles, grounded at Y = 0.0 m, Modal L4 Cycles jury verified"
+        ]
+      },
+      "part": null,
+      "geometry": null
+    },
+    {
+      "id": "p027",
+      "item_id": "p027",
+      "title": "Baroque Opera Fly-Loft",
+      "tier": "showcase",
+      "points": 12,
+      "family": "tide-gauge",
+      "built": false,
+      "builder": null,
+      "arrivedAt": null,
+      "plot_center": [
+        -21,
+        0,
+        84
+      ],
+      "grid": {
+        "row": 4,
+        "col": 2
+      },
+      "height_band": {
+        "min_m": 6,
+        "max_m": 65
+      },
+      "envelope": {
+        "min": [
+          -14.5,
+          -0.01,
+          -14.5
+        ],
+        "max": [
+          14.5,
+          65.02,
+          14.5
+        ]
+      },
+      "preview": "thumbs/slot-p027.svg",
+      "detail": {
+        "summary": "Painted canvas flats in heavy timber rigging frames, hemp counterweights, brass belaying pins, and catwalk footlights.",
+        "tier": "showcase",
+        "effort": {
+          "minutes": 45,
+          "model": "heavy",
+          "why": "Sculpted Blender 3D architecture with baked PBR textures and realistic lighting."
+        },
+        "preview": "thumbs/slot-p027.svg",
+        "needs": [
+          "Blender 4+ embedded glTF 2.0 bundle at parts/p027/part.gltf + part.json (<= 2 MiB)",
+          "Realistic non-pastel materials with >= 2 baked PBR image textures",
+          "2,500–65,000 triangles, grounded at Y = 0.0 m, Modal L4 Cycles jury verified"
+        ]
+      },
+      "part": null,
+      "geometry": null
+    },
+    {
+      "id": "p028",
+      "item_id": "p028",
+      "title": "Geothermal Turbine Hall",
+      "tier": "showcase",
+      "points": 12,
+      "family": "tide-gauge",
+      "built": false,
+      "builder": null,
+      "arrivedAt": null,
+      "plot_center": [
+        21,
+        0,
+        84
+      ],
+      "grid": {
+        "row": 4,
+        "col": 3
+      },
+      "height_band": {
+        "min_m": 6,
+        "max_m": 65
+      },
+      "envelope": {
+        "min": [
+          -14.5,
+          -0.01,
+          -14.5
+        ],
+        "max": [
+          14.5,
+          65.02,
+          14.5
+        ]
+      },
+      "preview": "thumbs/slot-p028.svg",
+      "detail": {
+        "summary": "Massive insulated stainless piping manifolds, brushed concrete piers, copper condenser coils, and steel mezzanine railings.",
+        "tier": "showcase",
+        "effort": {
+          "minutes": 45,
+          "model": "heavy",
+          "why": "Sculpted Blender 3D architecture with baked PBR textures and realistic lighting."
+        },
+        "preview": "thumbs/slot-p028.svg",
+        "needs": [
+          "Blender 4+ embedded glTF 2.0 bundle at parts/p028/part.gltf + part.json (<= 2 MiB)",
+          "Realistic non-pastel materials with >= 2 baked PBR image textures",
+          "2,500–65,000 triangles, grounded at Y = 0.0 m, Modal L4 Cycles jury verified"
+        ]
+      },
+      "part": null,
+      "geometry": null
+    },
+    {
+      "id": "p029",
+      "item_id": "p029",
+      "title": "Ancient Astronomical Jantar Court",
+      "tier": "showcase",
+      "points": 12,
+      "family": "tide-gauge",
+      "built": false,
+      "builder": null,
+      "arrivedAt": null,
+      "plot_center": [
+        63,
+        0,
+        84
+      ],
+      "grid": {
+        "row": 4,
+        "col": 4
+      },
+      "height_band": {
+        "min_m": 6,
+        "max_m": 65
+      },
+      "envelope": {
+        "min": [
+          -14.5,
+          -0.01,
+          -14.5
+        ],
+        "max": [
+          14.5,
+          65.02,
+          14.5
+        ]
+      },
+      "preview": "thumbs/slot-p029.svg",
+      "detail": {
+        "summary": "Precision sandstone sundial staircases, inlaid brass degree arcs, deep architectural shadow wells, and stepped observation decks.",
+        "tier": "showcase",
+        "effort": {
+          "minutes": 45,
+          "model": "heavy",
+          "why": "Sculpted Blender 3D architecture with baked PBR textures and realistic lighting."
+        },
+        "preview": "thumbs/slot-p029.svg",
+        "needs": [
+          "Blender 4+ embedded glTF 2.0 bundle at parts/p029/part.gltf + part.json (<= 2 MiB)",
+          "Realistic non-pastel materials with >= 2 baked PBR image textures",
+          "2,500–65,000 triangles, grounded at Y = 0.0 m, Modal L4 Cycles jury verified"
+        ]
+      },
+      "part": null,
+      "geometry": null
+    },
+    {
+      "id": "p030",
+      "item_id": "p030",
+      "title": "Horizon Mirror Infinity Portal",
+      "tier": "showcase",
+      "points": 12,
+      "family": "tide-gauge",
+      "built": false,
+      "builder": null,
+      "arrivedAt": null,
+      "plot_center": [
+        105,
+        0,
+        84
+      ],
+      "grid": {
+        "row": 4,
+        "col": 5
+      },
+      "height_band": {
+        "min_m": 6,
+        "max_m": 65
+      },
+      "envelope": {
+        "min": [
+          -14.5,
+          -0.01,
+          -14.5
+        ],
+        "max": [
+          14.5,
+          65.02,
+          14.5
+        ]
+      },
+      "preview": "thumbs/slot-p030.svg",
+      "detail": {
+        "summary": "Dark honed granite hall with angled bronze baffle walls and a grand stepped portal framing the loop back to Chamber 01.",
+        "tier": "showcase",
+        "effort": {
+          "minutes": 45,
+          "model": "heavy",
+          "why": "Sculpted Blender 3D architecture with baked PBR textures and realistic lighting."
+        },
+        "preview": "thumbs/slot-p030.svg",
+        "needs": [
+          "Blender 4+ embedded glTF 2.0 bundle at parts/p030/part.gltf + part.json (<= 2 MiB)",
+          "Realistic non-pastel materials with >= 2 baked PBR image textures",
+          "2,500–65,000 triangles, grounded at Y = 0.0 m, Modal L4 Cycles jury verified"
+        ]
+      },
+      "part": null,
+      "geometry": null
+    }
+  ]
+}

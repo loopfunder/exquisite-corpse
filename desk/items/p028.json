@@ -1,0 +1,81 @@
+{
+  "item_id": "p028",
+  "title": "Geothermal Turbine Hall",
+  "brief": "Geothermal Turbine Hall\n\nMassive insulated stainless piping manifolds, brushed concrete piers, copper condenser coils, and steel mezzanine railings.\n\nArt direction: Realistic, balanced, non-pastel materials with >= 2 baked PBR texture maps (albedo + roughness/normal). Model in Blender 4+ in plot-local metres (Y up, centred at X = 0, Z = 0, standing on Y = 0.0 m) inside X [-14.5..14.5] m, Z [-14.5..14.5] m, height 6 to 65 m. Export embedded glTF 2.0 to parts/p028/part.gltf plus parts/p028/part.json (<= 2 MiB) or upload a Rung 2 2K PBR .glb via stage_asset. Verify locally with: node tools/desk-check/local.mjs parts/p028",
+  "acceptance": "Pass tools/desk-check/local.mjs (2500..65000 unique tris, >= 3 PBR materials, >= 2 baked textures, grounded on Y = 0.0 m inside 29x29x65 m, zero external URIs) plus Modal L4 4-view Cycles visual jury (median >= 0.70).",
+  "slot_path": "parts/p028",
+  "slot_kind": "bundle",
+  "check_kind": "auto",
+  "points": 12,
+  "depends_on": [],
+  "spec": {
+    "family": "tide-gauge",
+    "tier": "showcase",
+    "plot_center": [
+      21,
+      0,
+      84
+    ],
+    "grid": {
+      "row": 4,
+      "col": 3
+    },
+    "ground_plane": {
+      "axis": "y",
+      "value": 0,
+      "label": "plot plinth Y = 0.0 m"
+    },
+    "height_band": {
+      "min_m": 6,
+      "max_m": 65
+    },
+    "tolerance_m": 0.02,
+    "envelope": {
+      "min": [
+        -14.5,
+        -0.01,
+        -14.5
+      ],
+      "max": [
+        14.5,
+        65.02,
+        14.5
+      ]
+    },
+    "limits": {
+      "min_triangles": 2500,
+      "max_triangles": 65000,
+      "max_vertices": 100000,
+      "min_parts": 5,
+      "min_materials": 3,
+      "min_surface_area_m2": 120,
+      "min_extent_m": [
+        6,
+        5,
+        6
+      ],
+      "max_degenerate_ratio": 0.02,
+      "min_off_axis_area_share": 0.15,
+      "min_distinct_normals": 18,
+      "max_texture_dim": 1024,
+      "max_files": 2,
+      "max_bytes": 2097152,
+      "min_distance": 0.05
+    }
+  },
+  "detail": {
+    "summary": "Massive insulated stainless piping manifolds, brushed concrete piers, copper condenser coils, and steel mezzanine railings.",
+    "tier": "showcase",
+    "effort": {
+      "minutes": 45,
+      "model": "heavy",
+      "why": "Sculpted Blender 3D architecture with baked PBR textures and realistic lighting."
+    },
+    "preview": "thumbs/slot-p028.svg",
+    "needs": [
+      "Blender 4+ embedded glTF 2.0 bundle at parts/p028/part.gltf + part.json (<= 2 MiB)",
+      "Realistic non-pastel materials with >= 2 baked PBR image textures",
+      "2,500–65,000 triangles, grounded at Y = 0.0 m, Modal L4 Cycles jury verified"
+    ]
+  }
+}

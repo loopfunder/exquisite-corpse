@@ -1,0 +1,58 @@
+{
+  "slug": "towers-blender",
+  "check_name": "desk-check",
+  "desk_bot_id": 363262555,
+  "capability_rung": 1,
+  "licence": "Apache-2.0 (code), CC0-1.0 or CC-BY-4.0 (parts)",
+  "note": "Rung 1 text-bundle project verified in the digest-pinned towers-blender-sandbox container.",
+  "slots": [
+    {
+      "pattern": "^parts/(?<item>p(?:00[1-9]|0[1-3][0-9]|040))/(?<rel>.+)$",
+      "item_id": "{item}",
+      "kind": "bundle",
+      "max_bytes": 2097152,
+      "max_files": 2,
+      "description": "One City of Towers Blender building bundle under parts/p001/ through parts/p040/ containing only part.gltf and part.json (2 UTF-8 files, at most 2 MiB total). Format: docs/FORMAT.md."
+    }
+  ],
+  "sandbox": {
+    "image": "ghcr.io/loopfunder/towers-blender-sandbox:v1@sha256:cc79774bee66a57645228c420cf494abaee4d27008dc60b521e02917accfae6a",
+    "stage": "tower-part",
+    "timeout_seconds": 20,
+    "memory_mb": 512,
+    "cpus": 2,
+    "pids_limit": 64,
+    "max_output_bytes": 65536,
+    "max_verdict_bytes": 16384,
+    "tmpfs_mb": 64,
+    "command": [
+      "node",
+      "/work/base/tools/desk-check/sandbox-entry.mjs"
+    ]
+  },
+  "protected": [
+    "tools/**",
+    ".github/**",
+    "desk/**",
+    "tests/**",
+    "test/**",
+    "docs/**",
+    "src/**",
+    "vendor/**",
+    "thumbs/**",
+    "shots/**",
+    "index.html",
+    "parts/index.json",
+    "package.json",
+    "Dockerfile.sandbox",
+    "README.md",
+    "CONTRIBUTING.md",
+    "MIGRATION.md",
+    "SECURITY.md",
+    "LICENSE",
+    "LICENSE-ASSETS",
+    "BUILD_REPORT.md",
+    "LAUNCH.md",
+    ".gitignore"
+  ]
+}
