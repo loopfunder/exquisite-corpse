@@ -2,9 +2,14 @@
 // Stitches chambers end-to-end along -Z with calibrated portal junction frames, PMREM vault reflections,
 // warm amber archway sconce lighting, receding wireframe future portals, and automated rail flythrough.
 import * as THREE from '../vendor/three.mjs';
-import { loadPartModel } from './gltf-loader.js';
+import { disposeModel, loadPartModel } from './gltf-loader.js';
+import { createLightPool } from './light-pool.js';
+import { PieceStreamer, fogDensityForDistance, framingScale, profileFromEnvironment } from './piece-budget.js';
 
 export const CHAMBER_PITCH = 29.0;
+const BASE_FOG_DENSITY = 0.0068;
+const BASE_EXPOSURE = 1.14;
+const OVERVIEW_MAX_CHAMBERS = 6;
 export const CHAMBER_COUNT = 30;
 export const PORTAL_HALF_W = 4.6;
 export const PORTAL_SPRING_Y = 5.4;
@@ -155,16 +160,19 @@ function buildOpenSlotWireframe(item, centerZ, selected) {
 export function createCorridorViewer({ container, plateLayer, onSelect, onModeChange, onPlayChange, onChamberPass }) {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x0d0f14);
-  scene.fog = new THREE.FogExp2(0x0d0f14, 0.0068);
+  scene.fog = new THREE.FogExp2(0x0d0f14, BASE_FOG_DENSITY);
+
+  // Device caps: pixel ratio, shadow map, texture size and how many pieces may be resident at once.
+  const profile = profileFromEnvironment(window);
 
   const camera = new THREE.PerspectiveCamera(52, 16 / 9, 0.25, 1200);
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setPixelRatio(profile.pixelRatio);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.14;
+  renderer.toneMappingExposure = BASE_EXPOSURE;
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
   container.appendChild(renderer.domElement);
 
   const envRT = createVaultEnvironment(renderer);
@@ -177,7 +185,7 @@ export function createCorridorViewer({ container, plateLayer, onSelect, onModeCh
   const keyLight = new THREE.DirectionalLight(0xffe6c8, 1.9);
   keyLight.position.set(42, 68, 28);
   keyLight.castShadow = true;
-  keyLight.shadow.mapSize.set(2048, 2048);
+  keyLight.shadow.mapSize.set(profile.shadowMapSize, profile.shadowMapSize);
   keyLight.shadow.camera.left = -85;
   keyLight.shadow.camera.right = 85;
   keyLight.shadow.camera.top = 85;
@@ -235,7 +243,11 @@ export function createCorridorViewer({ container, plateLayer, onSelect, onModeCh
     metalness: 0.0,
   });
 
-  const junctionLights = [];
+  // Light positions for every junction and room; a fixed pool of real lights follows the camera.
+  const lightDefs = [];
+  const lightPoolGroup = new THREE.Group();
+  scene.add(lightPoolGroup);
+  const lightPool = createLightPool(lightPoolGroup, profile.maxPointLights);
 
   function addPortalJunction(zPos, includeSconceLight = true) {
     const g = new THREE.Group();
@@ -265,20 +277,24 @@ export function createCorridorViewer({ container, plateLayer, onSelect, onModeCh
     }
 
     if (includeSconceLight) {
-      const light = new THREE.PointLight(0xffad58, 34, 34, 1.45);
-      light.position.set(0, 5.8, 0);
-      g.add(light);
-      junctionLights.push({ light, baseIntensity: 34, phase: Math.abs(zPos) * 0.13 });
+      lightDefs.push({
+        x: 0, y: 5.8, z: zPos, color: 0xffad58, intensity: 34, distance: 34, decay: 1.45,
+        flicker: true, phase: Math.abs(zPos) * 0.13,
+      });
     }
 
     junctionGroup.add(g);
   }
 
   function rebuildJunctions(builtIndices) {
+    junctionGroup.traverse((obj) => {
+      if (obj.isMesh) obj.geometry.dispose();
+    });
     junctionGroup.clear();
-    junctionLights.length = 0;
+    lightDefs.length = 0;
     if (!builtIndices.length) {
       addPortalJunction(CHAMBER_PITCH * 0.5, true);
+      lightPool.setDefs(lightDefs, lightFocus());
       return;
     }
     const maxIdx = Math.max(...builtIndices);
@@ -295,10 +311,16 @@ export function createCorridorViewer({ container, plateLayer, onSelect, onModeCh
         addPortalJunction(exitZ, true);
       }
       // Subtle warm interior vault fill light for each built chamber
-      const roomLight = new THREE.PointLight(0xffcf96, 26, 36, 1.4);
-      roomLight.position.set(0, 10.2, -(i * CHAMBER_PITCH));
-      junctionGroup.add(roomLight);
+      lightDefs.push({
+        x: 0, y: 10.2, z: -(i * CHAMBER_PITCH), color: 0xffcf96, intensity: 26, distance: 36, decay: 1.4,
+        flicker: false, phase: 0, priority: 1.25,
+      });
     }
+    lightPool.setDefs(lightDefs, lightFocus());
+  }
+
+  function lightFocus() {
+    return mode === 'orbit' ? { x: target.x, y: target.y, z: target.z } : { x: walkPos.x, y: walkPos.y, z: walkPos.z };
   }
 
   // Viewer state
@@ -326,6 +348,120 @@ export function createCorridorViewer({ container, plateLayer, onSelect, onModeCh
   let builtCount = 3;
 
   const builtGroups = new Map();
+  let streamDirty = true;
+  let streamClock = 0;
+
+  // Stand-in for a built chamber whose model is not resident: an open-ended dark shell with the
+  // chamber's outline, so the corridor still reads as built from a distance and from inside.
+  const proxyShellGeo = new THREE.BoxGeometry(27.2, 15.0, CHAMBER_PITCH - 0.6);
+  // Unlit on purpose: it costs nothing per light and never needs a shader rebuild.
+  const proxyWallMat = new THREE.MeshBasicMaterial({ color: 0x14161c, side: THREE.DoubleSide });
+  const proxyOpenMat = new THREE.MeshBasicMaterial({ visible: false });
+  const proxyMats = [proxyWallMat, proxyWallMat, proxyWallMat, proxyOpenMat, proxyOpenMat, proxyOpenMat];
+
+  function makeProxy(id) {
+    const shell = new THREE.Mesh(proxyShellGeo, proxyMats);
+    shell.position.y = 7.5;
+    shell.userData = { id, kind: 'built' };
+    return shell;
+  }
+
+  function removePickTargets(list) {
+    if (!list.length) return;
+    const drop = new Set(list);
+    for (let i = pickTargets.length - 1; i >= 0; i--) {
+      if (drop.has(pickTargets[i])) pickTargets.splice(i, 1);
+    }
+  }
+
+  async function loadPiece(id) {
+    const entry = builtGroups.get(id);
+    if (!entry) throw new Error(`unknown piece ${id}`);
+    const model = await loadPartModel(entry.url, {
+      maxTextureSize: profile.maxTextureSize,
+      maxAnisotropy: Math.min(profile.maxAnisotropy, renderer.capabilities.getMaxAnisotropy()),
+    });
+    if (entry.model) unloadPiece(id);
+    model.userData = { ...model.userData, id, kind: 'built' };
+    const meshes = [];
+    model.traverse((obj) => {
+      if (obj.isMesh) {
+        obj.userData = { id, kind: 'built' };
+        meshes.push(obj);
+      }
+    });
+    entry.group.add(model);
+    entry.model = model;
+    entry.meshes = meshes;
+    entry.proxy.visible = false;
+    removePickTargets([entry.proxy]);
+    pickTargets.push(...meshes);
+    const box = new THREE.Box3().setFromObject(model);
+    if (Number.isFinite(box.max.y)) entry.height = Math.max(12, box.max.y);
+    return { bytes: model.userData.gpu?.bytes };
+  }
+
+  function unloadPiece(id) {
+    const entry = builtGroups.get(id);
+    if (!entry || !entry.model) return;
+    removePickTargets(entry.meshes);
+    disposeModel(entry.model);
+    entry.model = null;
+    entry.meshes = [];
+    entry.proxy.visible = true;
+    if (!pickTargets.includes(entry.proxy)) pickTargets.push(entry.proxy);
+  }
+
+  const streamer = new PieceStreamer({
+    profile,
+    load: loadPiece,
+    unload: unloadPiece,
+    onError: (id, err) => console.error(`Failed loading ${id}:`, err),
+  });
+
+  function registerBuilt(item, c) {
+    const group = new THREE.Group();
+    group.position.set(c.x, 0, c.z);
+    group.userData = { id: item.id, kind: 'built' };
+    const proxy = makeProxy(item.id);
+    group.add(proxy);
+    scene.add(group);
+    pickTargets.push(proxy);
+    builtGroups.set(item.id, {
+      group,
+      proxy,
+      model: null,
+      meshes: [],
+      url: item.part.gltfUrl,
+      center: c,
+      height: item.geometry?.height_m ?? 18,
+    });
+    plateEls.set(item.id, makePlate(item));
+    streamer.add(item.id, { x: c.x, y: 4, z: c.z });
+  }
+
+  // Where the camera is, plus where it is heading, so pieces are resident before they come into view.
+  function streamFocus() {
+    if (mode === 'orbit') return [{ x: target.x, y: target.y, z: target.z }];
+    const yaw = walkYaw + lookOffsetYaw;
+    const ahead = CHAMBER_PITCH * 1.5;
+    return [
+      { x: walkPos.x, y: walkPos.y, z: walkPos.z },
+      { x: walkPos.x + Math.sin(yaw) * ahead, y: walkPos.y, z: walkPos.z + Math.cos(yaw) * ahead },
+    ];
+  }
+
+  function updateAtmosphere() {
+    // The walk-through fog is far too thick for the pulled-back exterior views; thin it with distance.
+    if (mode === 'orbit') {
+      scene.fog.density = fogDensityForDistance(BASE_FOG_DENSITY, sphRadius * 1.25);
+      renderer.toneMappingExposure = BASE_EXPOSURE * 1.45;
+    } else {
+      scene.fog.density = BASE_FOG_DENSITY;
+      renderer.toneMappingExposure = BASE_EXPOSURE;
+    }
+  }
+
   const openWireframes = new Map();
   const plateEls = new Map();
   const pickTargets = [];
@@ -407,6 +543,12 @@ export function createCorridorViewer({ container, plateLayer, onSelect, onModeCh
       );
       camera.lookAt(look);
     }
+    updateAtmosphere();
+    streamDirty = true;
+  }
+
+  function fitScale() {
+    return framingScale(camera.aspect);
   }
 
   function setFlyPlaying(next) {
@@ -442,8 +584,16 @@ export function createCorridorViewer({ container, plateLayer, onSelect, onModeCh
   }
 
   function focusPreset(name) {
-    const midZ = getChainMidZ();
-    const span = Math.max(CHAMBER_PITCH, builtCount * CHAMBER_PITCH);
+    // Exterior views frame a run of at most OVERVIEW_MAX_CHAMBERS around the chamber the visitor is
+    // in. Framing the whole chain stops working once it is long: the camera ends up past the far plane.
+    const shown = Math.min(builtCount, OVERVIEW_MAX_CHAMBERS);
+    const span = Math.max(CHAMBER_PITCH, shown * CHAMBER_PITCH);
+    let midZ = getChainMidZ();
+    if (builtCount > shown) {
+      const here = THREE.MathUtils.clamp(Math.round(-walkPos.z / CHAMBER_PITCH), 0, builtCount - 1);
+      const first = THREE.MathUtils.clamp(here - Math.floor(shown / 2), 0, builtCount - shown);
+      midZ = -(first + (shown - 1) * 0.5) * CHAMBER_PITCH;
+    }
     if (name === 'elevation') {
       mode = 'orbit';
       flyPlaying = false;
@@ -451,7 +601,7 @@ export function createCorridorViewer({ container, plateLayer, onSelect, onModeCh
       onModeChange?.('elevation');
       target.set(0, 8.5, midZ);
       const off = new THREE.Vector3(span * 1.12, 10.5, 0);
-      sphRadius = off.length();
+      sphRadius = off.length() * fitScale();
       sphTheta = Math.atan2(off.x, off.z);
       sphPhi = Math.acos(THREE.MathUtils.clamp(off.y / sphRadius, -0.98, 0.98));
       syncCamera();
@@ -474,7 +624,7 @@ export function createCorridorViewer({ container, plateLayer, onSelect, onModeCh
     onModeChange?.('orbit');
     target.set(0, 7.5, midZ);
     const off = new THREE.Vector3(span * 0.72, 26, span * 0.56);
-    sphRadius = off.length();
+    sphRadius = off.length() * fitScale();
     sphTheta = Math.atan2(off.x, off.z);
     sphPhi = Math.acos(THREE.MathUtils.clamp(off.y / sphRadius, -0.98, 0.98));
     syncCamera();
@@ -523,7 +673,7 @@ export function createCorridorViewer({ container, plateLayer, onSelect, onModeCh
     const entry = builtGroups.get(id);
     const h = entry?.height ?? 16;
     target.set(0, Math.min(10, h * 0.42), c.z);
-    sphRadius = 46;
+    sphRadius = 46 * fitScale();
     sphTheta = 0.78;
     sphPhi = 1.16;
     syncCamera();
@@ -594,25 +744,8 @@ export function createCorridorViewer({ container, plateLayer, onSelect, onModeCh
       const c = chamberCenter(item.id);
       if (!c) continue;
       if (item.built && item.part?.gltfUrl) {
-        try {
-          const model = await loadPartModel(item.part.gltfUrl);
-          model.position.set(c.x, 0, c.z);
-          model.userData = { id: item.id, kind: 'built' };
-          model.traverse((obj) => {
-            if (obj.isMesh) {
-              obj.userData = { id: item.id, kind: 'built' };
-              pickTargets.push(obj);
-            }
-          });
-          scene.add(model);
-          const box = new THREE.Box3().setFromObject(model);
-          const height = Number.isFinite(box.max.y) ? Math.max(12, box.max.y) : (item.geometry?.height_m ?? 18);
-          builtGroups.set(item.id, { group: model, center: c, height });
-          builtIndices.push(c.index);
-          plateEls.set(item.id, makePlate(item));
-        } catch (err) {
-          console.error(`Failed loading ${item.id}:`, err);
-        }
+        registerBuilt(item, c);
+        builtIndices.push(c.index);
       } else {
         const wf = buildOpenSlotWireframe(item, c.z, item.id === selectedId);
         scene.add(wf);
@@ -637,6 +770,9 @@ export function createCorridorViewer({ container, plateLayer, onSelect, onModeCh
     } else {
       focusPreset('orbit');
     }
+    // Bring in the pieces around the camera (nearest first, within the device budget) before returning.
+    streamer.update(streamFocus());
+    await streamer.whenIdle();
   }
 
   function setVisibleIds(visibleSet) {
@@ -778,26 +914,19 @@ export function createCorridorViewer({ container, plateLayer, onSelect, onModeCh
     if (!item || !item.id || builtGroups.has(item.id) || !item.part?.gltfUrl) return;
     const c = chamberCenter(item.id);
     if (!c) return;
-    try {
-      const model = await loadPartModel(item.part.gltfUrl);
-      model.position.set(0, 0, c.z);
-      model.scale.set(1, 0.04, 1);
-      model.userData = { id: item.id, kind: 'built' };
-      scene.add(model);
-      builtGroups.set(item.id, { group: model, center: c, height: item.geometry?.height_m ?? 18 });
-      plateEls.set(item.id, makePlate(item));
-      risingModels.push({ model, progress: 0.04 });
-      const wf = openWireframes.get(item.id);
-      if (wf) { scene.remove(wf); openWireframes.delete(item.id); }
-      const bg = beaconGroups.get(item.id);
-      if (bg) { scene.remove(bg); beaconGroups.delete(item.id); }
-      const bp = beaconPlates.get(item.id);
-      if (bp) { bp.remove(); beaconPlates.delete(item.id); }
-      rebuildJunctions([...builtGroups.values()].map((e) => e.center.index));
-      rebuildRail();
-    } catch (err) {
-      console.error('Live chamber install failed:', err);
-    }
+    registerBuilt(item, c);
+    const entry = builtGroups.get(item.id);
+    entry.group.scale.set(1, 0.04, 1);
+    risingModels.push({ model: entry.group, progress: 0.04 });
+    const wf = openWireframes.get(item.id);
+    if (wf) { scene.remove(wf); openWireframes.delete(item.id); }
+    const bg = beaconGroups.get(item.id);
+    if (bg) { scene.remove(bg); beaconGroups.delete(item.id); }
+    const bp = beaconPlates.get(item.id);
+    if (bp) { bp.remove(); beaconPlates.delete(item.id); }
+    rebuildJunctions([...builtGroups.values()].map((e) => e.center.index));
+    rebuildRail();
+    streamDirty = true;
   }
 
   const proj = new THREE.Vector3();
@@ -893,8 +1022,20 @@ export function createCorridorViewer({ container, plateLayer, onSelect, onModeCh
 
     const nowSec = now * 0.001;
     // Warm subtle candlelight flicker on portal junction sconces
-    for (const jl of junctionLights) {
-      jl.light.intensity = jl.baseIntensity * (0.95 + 0.05 * Math.sin(nowSec * 2.4 + jl.phase));
+    lightPool.step(dt);
+    for (const slot of lightPool.slots) {
+      if (!slot.def) continue;
+      const flick = slot.def.flicker ? 0.95 + 0.05 * Math.sin(nowSec * 2.4 + slot.def.phase) : 1;
+      slot.light.intensity = slot.def.intensity * flick * slot.fade;
+    }
+
+    // Re-plan which pieces and lights are resident a few times a second, sooner after a camera jump.
+    streamClock += dt;
+    if (streamClock > 0.25 && (streamDirty || streamClock > 1)) {
+      streamClock = 0;
+      streamDirty = false;
+      streamer.update(streamFocus());
+      lightPool.update(lightFocus());
     }
 
     for (const bg of beaconGroups.values()) {
@@ -915,6 +1056,21 @@ export function createCorridorViewer({ container, plateLayer, onSelect, onModeCh
     updateActiveChamber();
     raf = requestAnimationFrame(tick);
   }
+
+  function getStats() {
+    return {
+      tier: profile.tier,
+      pixelRatio: renderer.getPixelRatio(),
+      shadowMapSize: profile.shadowMapSize,
+      maxTextureSize: profile.maxTextureSize,
+      pointLights: lightPool.size,
+      lightPositions: lightPool.defCount,
+      pieces: streamer.stats(),
+      render: { ...renderer.info.render },
+      memory: { ...renderer.info.memory },
+    };
+  }
+  window.__viewerStats = getStats;
 
   resize();
   rebuildRail();
@@ -938,8 +1094,13 @@ export function createCorridorViewer({ container, plateLayer, onSelect, onModeCh
     stepWalk,
     setLiveConstruction,
     installLivePiece,
+    getStats,
     dispose() {
       cancelAnimationFrame(raf);
+      for (const id of builtGroups.keys()) unloadPiece(id);
+      proxyShellGeo.dispose();
+      proxyWallMat.dispose();
+      proxyOpenMat.dispose();
       envRT.dispose();
       renderer.dispose();
     },
