@@ -16,7 +16,7 @@
     }
   ],
   "sandbox": {
-    "image": "ghcr.io/loopfunder/towers-blender-sandbox:v1@sha256:cc79774bee66a57645228c420cf494abaee4d27008dc60b521e02917accfae6a",
+    "image": "docker.io/library/node:22-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb",
     "stage": "tower-part",
     "timeout_seconds": 20,
     "memory_mb": 512,
