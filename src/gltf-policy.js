@@ -15,6 +15,9 @@ export const GLTF_LIMITS = Object.freeze({
   maxMeshes: 512,
   maxPrimitives: 2048,
   maxNodes: 2048,
+  maxNodeDepth: 64,
+  maxTotalVertices: 2_000_000, // summed over every primitive, so shared accessors count each time they are drawn
+  maxTotalIndices: 6_000_000,
   maxMaterials: 256,
   maxTextures: 128,
   maxImages: 64,
@@ -186,6 +189,49 @@ export function checkImageSize(size, limits = GLTF_LIMITS) {
   return { ok: true, width, height };
 }
 
+const COMPONENT_BYTES = new Map([[5120, 1], [5121, 1], [5122, 2], [5123, 2], [5125, 4], [5126, 4]]);
+const TYPE_COMPONENTS = new Map([['SCALAR', 1], ['VEC2', 2], ['VEC3', 3], ['VEC4', 4], ['MAT2', 4], ['MAT3', 9], ['MAT4', 16]]);
+
+// Walks the node graph without recursion. Every child index must exist, a node may have one parent
+// at most (which also rules out cycles), and no chain may be deeper than the limit.
+function checkNodeGraph(nodes, limits, errors) {
+  const parent = new Array(nodes.length).fill(-1);
+  let sound = true;
+  nodes.forEach((n, i) => {
+    if (n?.children === undefined) return;
+    if (!Array.isArray(n.children)) {
+      errors.push(`nodes[${i}].children must be an array`);
+      sound = false;
+      return;
+    }
+    n.children.forEach((c, k) => {
+      if (!isCount(c) || c >= nodes.length) {
+        errors.push(`nodes[${i}].children[${k}] is out of range`);
+        sound = false;
+      } else if (c === i) {
+        errors.push(`nodes[${i}] lists itself as a child`);
+        sound = false;
+      } else if (parent[c] !== -1) {
+        errors.push(`nodes[${c}] has more than one parent`);
+        sound = false;
+      } else {
+        parent[c] = i;
+      }
+    });
+  });
+  if (!sound) return;
+  // With one parent per node, climbing from any node either reaches a root or loops; the step cap catches both.
+  for (let i = 0; i < nodes.length; i++) {
+    let depth = 0;
+    for (let at = parent[i]; at !== -1; at = parent[at]) {
+      if (++depth > limits.maxNodeDepth) {
+        errors.push(`nodes[${i}] is nested deeper than ${limits.maxNodeDepth} levels or sits on a cycle`);
+        return;
+      }
+    }
+  }
+}
+
 function isCount(n) {
   return Number.isInteger(n) && n >= 0;
 }
@@ -203,9 +249,10 @@ function arr(doc, key, max, errors) {
 
 // Structural validation of a parsed glTF JSON document against the URI policy and the caps.
 // Returns { ok, errors, stats }. Does not decode buffers or images.
-export function validateGltfDocument(doc, { limits = GLTF_LIMITS, baseUrl, projectRoot, glbBinBytes = 0 } = {}) {
+export function validateGltfDocument(doc, { limits: given = GLTF_LIMITS, baseUrl, projectRoot, glbBinBytes = 0 } = {}) {
+  const limits = { ...GLTF_LIMITS, ...given }; // a caller's partial limits never switch a cap off
   const errors = [];
-  const stats = { bufferBytes: 0, accessors: 0, meshes: 0, primitives: 0, textures: 0, images: 0, nodes: 0 };
+  const stats = { bufferBytes: 0, accessors: 0, meshes: 0, primitives: 0, vertices: 0, indices: 0, textures: 0, images: 0, nodes: 0 };
   if (!doc || typeof doc !== 'object' || Array.isArray(doc)) {
     return { ok: false, errors: ['glTF root must be a JSON object'], stats };
   }
@@ -263,23 +310,96 @@ export function validateGltfDocument(doc, { limits = GLTF_LIMITS, baseUrl, proje
   });
 
   stats.accessors = accessors.length;
+  // Every accessor must be backed by real bytes. One without a bufferView (or a sparse one) makes the
+  // loader allocate count * elementSize of zeros, which a few-KB file could push to gigabytes.
+  const accessorCounts = [];
   accessors.slice(0, limits.maxAccessors).forEach((a, i) => {
-    if (!isCount(a?.count) || a.count > limits.maxAccessorCount) {
+    accessorCounts.push(0);
+    if (!a || typeof a !== 'object') {
+      errors.push(`accessors[${i}] must be an object`);
+      return;
+    }
+    if (!isCount(a.count) || a.count > limits.maxAccessorCount) {
       errors.push(`accessors[${i}].count must be 0..${limits.maxAccessorCount}`);
+      return;
     }
-    if (a?.bufferView !== undefined && (!isCount(a.bufferView) || a.bufferView >= bufferViews.length)) {
+    const componentBytes = COMPONENT_BYTES.get(a.componentType);
+    const components = TYPE_COMPONENTS.get(a.type);
+    if (!componentBytes) errors.push(`accessors[${i}].componentType is not a glTF component type`);
+    if (!components) errors.push(`accessors[${i}].type is not a glTF element type`);
+    if (a.sparse !== undefined) errors.push(`accessors[${i}].sparse is not supported`);
+    if (a.bufferView === undefined) {
+      errors.push(`accessors[${i}] needs a bufferView`);
+      return;
+    }
+    if (!isCount(a.bufferView) || a.bufferView >= bufferViews.length) {
       errors.push(`accessors[${i}].bufferView is out of range`);
+      return;
     }
+    if (!componentBytes || !components) return;
+    const bv = bufferViews[a.bufferView];
+    const elementBytes = componentBytes * components;
+    const offset = a.byteOffset ?? 0;
+    let stride = elementBytes;
+    if (bv?.byteStride !== undefined) {
+      if (!isCount(bv.byteStride) || bv.byteStride < elementBytes || bv.byteStride > 252) {
+        errors.push(`accessors[${i}]: bufferViews[${a.bufferView}].byteStride must be ${elementBytes}..252`);
+        return;
+      }
+      stride = bv.byteStride;
+    }
+    const needed = a.count === 0 ? 0 : offset + (a.count - 1) * stride + elementBytes;
+    if (!isCount(offset) || !isCount(bv?.byteLength) || needed > bv.byteLength) {
+      errors.push(`accessors[${i}] runs past the end of its bufferView`);
+      return;
+    }
+    accessorCounts[i] = a.count;
   });
 
   stats.meshes = meshes.length;
-  for (const m of meshes.slice(0, limits.maxMeshes)) {
-    const prims = Array.isArray(m?.primitives) ? m.primitives.length : 0;
-    stats.primitives += prims;
-  }
+  let primitiveErrors = 0;
+  meshes.slice(0, limits.maxMeshes).forEach((m, mi) => {
+    const prims = Array.isArray(m?.primitives) ? m.primitives : [];
+    stats.primitives += prims.length;
+    if (stats.primitives > limits.maxPrimitives) return;
+    prims.forEach((prim, pi) => {
+      const where = `meshes[${mi}].primitives[${pi}]`;
+      const note = (message) => {
+        if (primitiveErrors++ < 8) errors.push(message);
+      };
+      const refs = [];
+      const attributes = prim?.attributes && typeof prim.attributes === 'object' ? prim.attributes : {};
+      for (const [name, index] of Object.entries(attributes)) refs.push([`attributes.${name}`, index]);
+      for (const [ti, target] of (Array.isArray(prim?.targets) ? prim.targets : []).entries()) {
+        for (const [name, index] of Object.entries(target && typeof target === 'object' ? target : {})) {
+          refs.push([`targets[${ti}].${name}`, index]);
+        }
+      }
+      for (const [name, index] of refs) {
+        if (!isCount(index) || index >= accessors.length) note(`${where}.${name.replace('attributes.', '')} is out of range`);
+      }
+      const position = attributes.POSITION;
+      const vertexCount = isCount(position) && position < accessorCounts.length ? accessorCounts[position] : 0;
+      stats.vertices += vertexCount;
+      if (prim?.indices === undefined) {
+        stats.indices += vertexCount;
+      } else if (!isCount(prim.indices) || prim.indices >= accessors.length) {
+        note(`${where}.indices is out of range`);
+      } else {
+        stats.indices += accessorCounts[prim.indices] ?? 0;
+      }
+    });
+  });
   if (stats.primitives > limits.maxPrimitives) {
     errors.push(`meshes carry ${stats.primitives} primitives, maximum is ${limits.maxPrimitives}`);
   }
+  if (stats.vertices > limits.maxTotalVertices) {
+    errors.push(`primitives draw ${stats.vertices} vertices, maximum is ${limits.maxTotalVertices}`);
+  }
+  if (stats.indices > limits.maxTotalIndices) {
+    errors.push(`primitives draw ${stats.indices} indices, maximum is ${limits.maxTotalIndices}`);
+  }
+  checkNodeGraph(nodes.slice(0, limits.maxNodes), limits, errors);
   stats.nodes = nodes.length;
   stats.textures = textures.length;
   stats.images = images.length;

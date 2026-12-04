@@ -278,3 +278,105 @@ test('glb containers are bounds-checked', () => {
   assert.throws(() => readGlbChunks(truncated), GltfPolicyError);
   assert.throws(() => readGlbChunks(glb, { ...GLTF_LIMITS, maxFileBytes: 16 }), /too large/);
 });
+
+function geometryDoc({ accessors, bufferViews, primitives, nodes, byteLength = 72 } = {}) {
+  const bin = Buffer.alloc(byteLength);
+  return {
+    asset: { version: '2.0' },
+    buffers: [{ byteLength, uri: `data:application/octet-stream;base64,${b64(bin)}` }],
+    bufferViews: bufferViews ?? [{ buffer: 0, byteOffset: 0, byteLength: 36 }, { buffer: 0, byteOffset: 36, byteLength: 6 }],
+    accessors: accessors ?? [
+      { bufferView: 0, componentType: 5126, count: 3, type: 'VEC3' },
+      { bufferView: 1, componentType: 5123, count: 3, type: 'SCALAR' },
+    ],
+    meshes: [{ primitives: primitives ?? [{ attributes: { POSITION: 0 }, indices: 1 }] }],
+    nodes: nodes ?? [{ mesh: 0 }],
+  };
+}
+
+test('a small indexed triangle passes the accessor checks', () => {
+  const verdict = validateGltfDocument(geometryDoc(), { baseUrl: BASE });
+  assert.deepEqual(verdict.errors, []);
+  assert.equal(verdict.stats.vertices, 3);
+});
+
+test('an accessor with no bufferView is refused, so a tiny file cannot ask for gigabytes', () => {
+  const accessors = [];
+  const primitives = [];
+  for (let i = 0; i < 2048; i++) {
+    accessors.push({ componentType: 5126, count: 2_000_000, type: 'VEC3' });
+    primitives.push({ attributes: { POSITION: i } });
+  }
+  const doc = geometryDoc({ accessors, primitives });
+  assert.ok(JSON.stringify(doc).length < 200_000);
+  const verdict = validateGltfDocument(doc, { baseUrl: BASE });
+  assert.equal(verdict.ok, false);
+  assert.match(verdict.errors.join('\n'), /accessors\[0\] needs a bufferView/);
+});
+
+test('sparse accessors are refused', () => {
+  const doc = geometryDoc();
+  doc.accessors[0].sparse = { count: 1, indices: { bufferView: 1, componentType: 5123 }, values: { bufferView: 0 } };
+  const verdict = validateGltfDocument(doc, { baseUrl: BASE });
+  assert.match(verdict.errors.join('\n'), /accessors\[0\]\.sparse is not supported/);
+});
+
+test('an accessor must fit inside its bufferView', () => {
+  const tooMany = geometryDoc();
+  tooMany.accessors[0].count = 4; // 48 bytes wanted, view holds 36
+  assert.match(validateGltfDocument(tooMany, { baseUrl: BASE }).errors.join('\n'), /accessors\[0\] runs past the end of its bufferView/);
+
+  const offset = geometryDoc();
+  offset.accessors[0].byteOffset = 4;
+  assert.match(validateGltfDocument(offset, { baseUrl: BASE }).errors.join('\n'), /accessors\[0\] runs past the end of its bufferView/);
+
+  const strided = geometryDoc({ bufferViews: [{ buffer: 0, byteOffset: 0, byteLength: 36, byteStride: 16 }, { buffer: 0, byteOffset: 36, byteLength: 6 }] });
+  assert.match(validateGltfDocument(strided, { baseUrl: BASE }).errors.join('\n'), /accessors\[0\] runs past the end of its bufferView/);
+
+  const exact = geometryDoc({ bufferViews: [{ buffer: 0, byteOffset: 0, byteLength: 44, byteStride: 16 }, { buffer: 0, byteOffset: 44, byteLength: 6 }] });
+  assert.deepEqual(validateGltfDocument(exact, { baseUrl: BASE }).errors, []);
+});
+
+test('accessor component and element types must be known', () => {
+  const badComponent = geometryDoc();
+  badComponent.accessors[0].componentType = 5130;
+  assert.match(validateGltfDocument(badComponent, { baseUrl: BASE }).errors.join('\n'), /accessors\[0\]\.componentType/);
+  const badType = geometryDoc();
+  badType.accessors[0].type = 'VEC9';
+  assert.match(validateGltfDocument(badType, { baseUrl: BASE }).errors.join('\n'), /accessors\[0\]\.type/);
+  const badStride = geometryDoc({ bufferViews: [{ buffer: 0, byteOffset: 0, byteLength: 36, byteStride: 2 }, { buffer: 0, byteOffset: 36, byteLength: 6 }] });
+  assert.match(validateGltfDocument(badStride, { baseUrl: BASE }).errors.join('\n'), /byteStride/);
+});
+
+test('primitives must point at real accessors and stay inside the vertex budget', () => {
+  const dangling = geometryDoc({ primitives: [{ attributes: { POSITION: 7 } }] });
+  assert.match(validateGltfDocument(dangling, { baseUrl: BASE }).errors.join('\n'), /POSITION is out of range/);
+
+  const danglingIndex = geometryDoc({ primitives: [{ attributes: { POSITION: 0 }, indices: 9 }] });
+  assert.match(validateGltfDocument(danglingIndex, { baseUrl: BASE }).errors.join('\n'), /indices is out of range/);
+
+  // One real accessor drawn by many primitives: the data is small, the draw cost is not.
+  const primitives = Array.from({ length: 2000 }, () => ({ attributes: { POSITION: 0 }, indices: 1 }));
+  const limits = { ...GLTF_LIMITS, maxTotalVertices: 5000 };
+  const verdict = validateGltfDocument(geometryDoc({ primitives }), { baseUrl: BASE, limits });
+  assert.match(verdict.errors.join('\n'), /primitives draw 6000 vertices, maximum is 5000/);
+});
+
+test('node graphs with cycles, shared children or bad indices are refused', () => {
+  const selfLoop = geometryDoc({ nodes: [{ children: [0] }] });
+  assert.match(validateGltfDocument(selfLoop, { baseUrl: BASE }).errors.join('\n'), /nodes\[0\]/);
+  const ring = geometryDoc({ nodes: [{ children: [1] }, { children: [0] }] });
+  assert.equal(validateGltfDocument(ring, { baseUrl: BASE }).ok, false);
+  const shared = geometryDoc({ nodes: [{ children: [2] }, { children: [2] }, { mesh: 0 }] });
+  assert.match(validateGltfDocument(shared, { baseUrl: BASE }).errors.join('\n'), /more than one parent/);
+  const missing = geometryDoc({ nodes: [{ children: [5] }] });
+  assert.match(validateGltfDocument(missing, { baseUrl: BASE }).errors.join('\n'), /children\[0\] is out of range/);
+  const tree = geometryDoc({ nodes: [{ children: [1, 2] }, { mesh: 0 }, { children: [3] }, {}] });
+  assert.deepEqual(validateGltfDocument(tree, { baseUrl: BASE }).errors, []);
+});
+
+test('a node chain deeper than the limit is refused without recursion', () => {
+  const nodes = Array.from({ length: 2000 }, (_, i) => (i < 1999 ? { children: [i + 1] } : {}));
+  const verdict = validateGltfDocument(geometryDoc({ nodes }), { baseUrl: BASE });
+  assert.match(verdict.errors.join('\n'), /nested deeper than/);
+});
