@@ -16,5 +16,8 @@
     "parts",
     "LICENSE",
     "LICENSE-ASSETS"
-  ]
+  ],
+  "remix": {
+    "grounded": true
+  }
 }
