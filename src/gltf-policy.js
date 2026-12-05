@@ -441,7 +441,7 @@ export function checkEmbeddedImages(doc, getBufferBytes, limits = GLTF_LIMITS) {
   images.forEach((im, i) => {
     let head = null;
     if (typeof im?.uri === 'string') {
-      if (!/^data:/i.test(im.uri)) return; // external relative file: checked after decode
+      if (!/^data:/i.test(im.uri)) return; // relative file: its header is checked by the loader before decode
       head = base64ToBytes(im.uri.slice(im.uri.indexOf(',') + 1), 65536);
     } else if (Number.isInteger(im?.bufferView)) {
       const bv = doc.bufferViews?.[im.bufferView];

@@ -5,6 +5,7 @@ import * as THREE from '../vendor/three.mjs';
 import { disposeModel, loadPartModel } from './gltf-loader.js';
 import { createLightPool } from './light-pool.js';
 import { PieceStreamer, fogDensityForDistance, framingScale, profileFromEnvironment } from './piece-budget.js';
+import { createPlateOverlay } from './plate-layout.js';
 
 export const CHAMBER_PITCH = 29.0;
 const BASE_FOG_DENSITY = 0.0068;
@@ -380,6 +381,7 @@ export function createCorridorViewer({ container, plateLayer, onSelect, onModeCh
     const model = await loadPartModel(entry.url, {
       maxTextureSize: profile.maxTextureSize,
       maxAnisotropy: Math.min(profile.maxAnisotropy, renderer.capabilities.getMaxAnisotropy()),
+      decodeConcurrency: profile.maxConcurrentDecodes,
     });
     if (entry.model) unloadPiece(id);
     model.userData = { ...model.userData, id, kind: 'built' };
@@ -713,6 +715,7 @@ export function createCorridorViewer({ container, plateLayer, onSelect, onModeCh
     btn.type = 'button';
     btn.className = 'maker-plate';
     btn.dataset.id = item.id;
+    btn.dataset.short = item.id.toUpperCase();
     const titleSpan = document.createElement('span');
     titleSpan.className = 'plate-title';
     titleSpan.textContent = `${item.id.toUpperCase()} · ${item.part?.title ?? item.title}`;
@@ -775,13 +778,17 @@ export function createCorridorViewer({ container, plateLayer, onSelect, onModeCh
     await streamer.whenIdle();
   }
 
+  // Build replay: pieces not yet built at the scrubbed moment are hidden and give their GPU memory
+  // back; scrubbing forward again streams them back in.
   function setVisibleIds(visibleSet) {
     for (const [id, entry] of builtGroups.entries()) {
       const show = !visibleSet || visibleSet.has(id);
       entry.group.visible = show;
+      streamer.setHidden(id, !show);
       const plate = plateEls.get(id);
       if (plate) plate.style.display = show ? '' : 'none';
     }
+    streamer.update(streamFocus());
   }
 
   // Pointer orbit / interior look + click picking
@@ -898,6 +905,7 @@ export function createCorridorViewer({ container, plateLayer, onSelect, onModeCh
       beaconGroups.set(id, bg);
       const badge = document.createElement('div');
       badge.className = 'maker-plate is-live';
+      badge.dataset.short = id.toUpperCase();
       const strong = document.createElement('span');
       strong.className = 'plate-title';
       strong.textContent = `${id.toUpperCase()} · Sculpting now`;
@@ -930,44 +938,49 @@ export function createCorridorViewer({ container, plateLayer, onSelect, onModeCh
   }
 
   const proj = new THREE.Vector3();
+  const plateOverlay = createPlateOverlay();
+  const plateItems = [];
+  let plateW = 0;
+  let plateH = 0;
+  function pushPlate(id, el, x, y, z) {
+    proj.set(x, y, z);
+    const depth = camera.position.distanceTo(proj);
+    proj.project(camera);
+    plateItems.push({
+      id,
+      el,
+      x: (proj.x * 0.5 + 0.5) * plateW,
+      y: (-proj.y * 0.5 + 0.5) * plateH,
+      depth,
+      behind: proj.z > 1 || proj.z < -1,
+    });
+  }
+  // Plates are laid out together each frame: the selected and nearest ones in full, nudged apart
+  // and kept inside the canvas, the rest collapsed to their id or hidden (see plate-layout.js).
   function updatePlates() {
-    const w = renderer.domElement.clientWidth;
-    const h = renderer.domElement.clientHeight;
+    plateW = renderer.domElement.clientWidth;
+    plateH = renderer.domElement.clientHeight;
     const hidePlates = mode === 'fly';
+    plateItems.length = 0;
     for (const [id, entry] of builtGroups.entries()) {
       const el = plateEls.get(id);
       if (!el || !entry.group.visible) continue;
       if (hidePlates) {
-        el.style.opacity = '0';
-        el.style.pointerEvents = 'none';
+        plateOverlay.hide(el);
         continue;
       }
-      proj.set(0, entry.height + 2.5, entry.center.z).project(camera);
-      if (proj.z > 1 || proj.z < -1) {
-        el.style.opacity = '0';
-        el.style.pointerEvents = 'none';
-        continue;
-      }
-      const x = (proj.x * 0.5 + 0.5) * w;
-      const y = (-proj.y * 0.5 + 0.5) * h;
-      el.style.opacity = '1';
-      el.style.pointerEvents = 'auto';
-      el.style.transform = `translate(-50%, -100%) translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+      pushPlate(id, el, 0, entry.height + 2.5, entry.center.z);
     }
     for (const [id, bg] of beaconGroups.entries()) {
       const el = beaconPlates.get(id);
       if (!el) continue;
       if (hidePlates) {
-        el.style.opacity = '0';
+        plateOverlay.hide(el);
         continue;
       }
-      proj.set(0, bg.userData.height + 2, bg.userData.center.z).project(camera);
-      if (proj.z > 1 || proj.z < -1) { el.style.opacity = '0'; continue; }
-      const x = (proj.x * 0.5 + 0.5) * w;
-      const y = (-proj.y * 0.5 + 0.5) * h;
-      el.style.opacity = '1';
-      el.style.transform = `translate(-50%, -100%) translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+      pushPlate(`live:${id}`, el, 0, bg.userData.height + 2, bg.userData.center.z);
     }
+    plateOverlay.apply(plateItems, { width: plateW, height: plateH, selectedId });
   }
 
   let raf = 0;

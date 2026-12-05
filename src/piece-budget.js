@@ -20,6 +20,7 @@ export const QUALITY_TIERS = Object.freeze({
     textureBudgetBytes: 768 * MB,
     maxPointLights: 24,
     maxConcurrentLoads: 2,
+    maxConcurrentDecodes: 2,
   }),
   mobile: Object.freeze({
     tier: 'mobile',
@@ -32,6 +33,7 @@ export const QUALITY_TIERS = Object.freeze({
     textureBudgetBytes: 160 * MB,
     maxPointLights: 12,
     maxConcurrentLoads: 1,
+    maxConcurrentDecodes: 1,
   }),
   lowEndMobile: Object.freeze({
     tier: 'lowEndMobile',
@@ -44,6 +46,7 @@ export const QUALITY_TIERS = Object.freeze({
     textureBudgetBytes: 96 * MB,
     maxPointLights: 8,
     maxConcurrentLoads: 1,
+    maxConcurrentDecodes: 1,
   }),
 });
 
@@ -178,11 +181,19 @@ export function planResidency({
     if (keep.has(p.id) && !resident) load.push(p.id);
     if (!keep.has(p.id) && resident) evict.push(p.id);
   }
-  // Hidden pieces (filtered out by the build replay) and failed ones give their memory back too.
+  // Hidden pieces (filtered out by the build replay) and failed ones give their memory back too; a
+  // hidden piece that is still loading is disposed when it arrives.
   for (const p of pieces) {
-    if ((p.hidden || p.failed) && p.state === 'loaded') evict.push(p.id);
+    if ((p.hidden || p.failed) && (p.state === 'loaded' || p.state === 'loading')) evict.push(p.id);
   }
   return { keep, load, evict, plannedBytes: bytes };
+}
+
+export class PieceLoadTimeoutError extends Error {
+  constructor(id, ms) {
+    super(`piece ${id} did not finish loading within ${Math.round(ms / 1000)} s`);
+    this.name = 'TimeoutError';
+  }
 }
 
 // Keeps a set of pieces within the budget as the camera moves. The host supplies three callbacks:
@@ -190,8 +201,11 @@ export function planResidency({
 //   unload(id)          -> void                dispose the real model and show the stand-in
 //   onError(id, error)  -> void                optional
 // Call update(focusPoints) whenever the camera has moved (a few times a second is plenty).
+// A load still unsettled after `loadTimeoutMs` counts as a failed piece: its slot is freed, its
+// stand-in stays, and a model that turns up later is disposed.
 export class PieceStreamer {
-  constructor({ profile, load, unload, onError, defaultPieceBytes = 16 * MB }) {
+  constructor({ profile, load, unload, onError, defaultPieceBytes = 16 * MB, loadTimeoutMs = 120000 }) {
+    this.loadTimeoutMs = loadTimeoutMs;
     this.maxLivePieces = profile.maxLivePieces;
     this.textureBudgetBytes = profile.textureBudgetBytes;
     this.maxConcurrentLoads = profile.maxConcurrentLoads ?? 1;
@@ -332,8 +346,7 @@ export class PieceStreamer {
       const token = ++p.token;
       this.inFlight++;
       this._track();
-      Promise.resolve()
-        .then(() => this._load(id))
+      this._guard(id, Promise.resolve().then(() => this._load(id)))
         .then((result) => {
           const stale = p.token !== token || p.state !== 'loading';
           if (Number.isFinite(result?.bytes) && result.bytes > 0) p.bytes = result.bytes;
@@ -365,6 +378,30 @@ export class PieceStreamer {
           }
         });
     }
+  }
+
+  _guard(id, run) {
+    const ms = this.loadTimeoutMs;
+    if (!Number.isFinite(ms) || ms <= 0) return run;
+    return new Promise((resolve, reject) => {
+      let timedOut = false;
+      const timer = setTimeout(() => {
+        timedOut = true;
+        reject(new PieceLoadTimeoutError(id, ms));
+      }, ms);
+      run.then(
+        (result) => {
+          clearTimeout(timer);
+          if (!timedOut) return resolve(result);
+          // Too late: the piece was already given up on, so drop what it built.
+          try { this._unload(id); } catch (err) { this._onError?.(id, err); }
+        },
+        (err) => {
+          clearTimeout(timer);
+          if (!timedOut) reject(err);
+        },
+      );
+    });
   }
 
   _track() {
@@ -442,4 +479,56 @@ export function fogDensityForDistance(baseDensity, distance, { minVisibility = 0
   const v = Math.min(0.999, Math.max(0.05, minVisibility));
   const limit = Math.sqrt(-Math.log(v)) / distance;
   return Math.min(baseDensity, limit);
+}
+
+// Frames a set of world points (the corners of what is built) for an orbit camera that keeps its
+// viewing direction `dir` (unit vector from target to camera, world up +y). Returns the distance and
+// a re-centred target so every point lands inside the frame, `margin` (in NDC) from the edges, with
+// the subject centred. Exact for perspective, unlike a bounding-sphere fit, so an L-shaped or long
+// cluster is neither cropped on a phone nor lost in empty space.
+export function fitOrbitToPoints({ points, target, dir, fovDeg, aspect, margin = 0.06, iterations = 4 }) {
+  const f = { x: -dir.x, y: -dir.y, z: -dir.z };
+  let r = { x: -f.z, y: 0, z: f.x }; // f x up
+  const rl = Math.hypot(r.x, r.z) || 1;
+  r = { x: r.x / rl, y: 0, z: r.z / rl };
+  const u = { x: r.y * f.z - r.z * f.y, y: r.z * f.x - r.x * f.z, z: r.x * f.y - r.y * f.x };
+  const ty = Math.tan((fovDeg * Math.PI) / 360);
+  const tx = ty * (Number.isFinite(aspect) && aspect > 0 ? aspect : 1);
+  const k = 1 - Math.min(0.5, Math.max(0, margin));
+  const t = { x: target.x, y: target.y, z: target.z };
+  const local = points.map((p) => {
+    const v = { x: p.x - t.x, y: p.y - t.y, z: p.z - t.z };
+    return {
+      x: v.x * r.x + v.y * r.y + v.z * r.z,
+      y: v.x * u.x + v.y * u.y + v.z * u.z,
+      z: v.x * dir.x + v.y * dir.y + v.z * dir.z,
+    };
+  });
+  const solve = () => {
+    let d = 0;
+    for (const p of local) d = Math.max(d, p.z + Math.abs(p.x) / (tx * k), p.z + Math.abs(p.y) / (ty * k));
+    return d;
+  };
+  let distance = solve();
+  for (let i = 0; i < iterations; i++) {
+    let minX = Infinity; let maxX = -Infinity; let minY = Infinity; let maxY = -Infinity;
+    for (const p of local) {
+      const depth = Math.max(1e-6, distance - p.z);
+      const nx = p.x / (depth * tx);
+      const ny = p.y / (depth * ty);
+      minX = Math.min(minX, nx); maxX = Math.max(maxX, nx);
+      minY = Math.min(minY, ny); maxY = Math.max(maxY, ny);
+    }
+    const sx = ((minX + maxX) / 2) * distance * tx;
+    const sy = ((minY + maxY) / 2) * distance * ty;
+    for (const p of local) {
+      p.x -= sx;
+      p.y -= sy;
+    }
+    t.x += r.x * sx + u.x * sy;
+    t.y += r.y * sx + u.y * sy;
+    t.z += r.z * sx + u.z * sy;
+    distance = solve();
+  }
+  return { distance, target: t };
 }

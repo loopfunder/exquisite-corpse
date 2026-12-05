@@ -7,6 +7,7 @@ import {
   detectDeviceProfile,
   estimatePieceTextureBytes,
   estimateTextureBytes,
+  fitOrbitToPoints,
   fogDensityForDistance,
   framingScale,
   pickNearestLights,
@@ -278,4 +279,132 @@ test('portrait framing and overview fog helpers', () => {
   assert.ok(far < 0.0068);
   assert.ok(Math.exp(-((far * 170) ** 2)) >= 0.799, 'subject keeps 80% of its colour');
   assert.equal(fogDensityForDistance(0.0068, 0), 0.0068);
+});
+
+test('a load that never settles times out, frees its slot and keeps the stand-in', async () => {
+  const live = new Map();
+  const errors = [];
+  const unloads = [];
+  const tier = { ...QUALITY_TIERS.mobile, maxConcurrentLoads: 1 };
+  const streamer = new PieceStreamer({
+    profile: tier,
+    loadTimeoutMs: 30,
+    load: (id) => {
+      if (id === 'p001') return new Promise(() => {}); // a stalled response
+      live.set(id, 5 * MB);
+      return Promise.resolve({ bytes: 5 * MB });
+    },
+    unload: (id) => { unloads.push(id); live.delete(id); },
+    onError: (id, err) => errors.push(`${id}: ${err.name}`),
+  });
+  for (const p of grid(3)) streamer.add(p.id, p.position);
+  streamer.update([{ x: 0, y: 0, z: 0 }]);
+  await streamer.whenIdle();
+  assert.deepEqual(errors, ['p001: TimeoutError']);
+  assert.equal(streamer.stats().failed, 1);
+  assert.equal(streamer.isLoaded('p001'), false, 'the stand-in stays');
+  assert.equal(streamer.inFlight, 0, 'the load slot is free again');
+  assert.deepEqual([...live.keys()].sort(), ['p002', 'p003'], 'the next pieces still loaded through the single slot');
+  assert.deepEqual(unloads, [], 'nothing to dispose for a load that never produced a model');
+});
+
+test('a piece that arrives after its load timed out is disposed, not shown', async () => {
+  const live = new Set();
+  const unloads = [];
+  let finish;
+  const streamer = new PieceStreamer({
+    profile: { ...QUALITY_TIERS.desktop, maxConcurrentLoads: 1 },
+    loadTimeoutMs: 20,
+    load: (id) => new Promise((resolve) => {
+      finish = () => { live.add(id); resolve({ bytes: MB }); };
+    }),
+    unload: (id) => { unloads.push(id); live.delete(id); },
+    onError: () => {},
+  });
+  streamer.add('a', { x: 0, y: 0, z: 0 });
+  streamer.update([{ x: 0, y: 0, z: 0 }]);
+  await streamer.whenIdle();
+  assert.equal(streamer.stats().failed, 1);
+  finish();
+  await new Promise((r) => setTimeout(r, 5));
+  assert.deepEqual(unloads, ['a']);
+  assert.equal(live.size, 0);
+  assert.equal(streamer.isLoaded('a'), false);
+});
+
+test('hidden pieces give their GPU memory back and reload when shown again', async () => {
+  const host = fakeHost({ bytesFor: () => 5 * MB });
+  const streamer = new PieceStreamer({ profile: QUALITY_TIERS.desktop, ...host });
+  for (const p of grid(5)) streamer.add(p.id, p.position);
+  streamer.update([{ x: 0, y: 0, z: 0 }]);
+  await streamer.whenIdle();
+  assert.equal(host.live.size, 5);
+
+  // Build replay scrubbed back to the first two pieces.
+  for (const id of ['p003', 'p004', 'p005']) streamer.setHidden(id, true);
+  streamer.update();
+  await streamer.whenIdle();
+  assert.deepEqual([...host.live.keys()].sort(), ['p001', 'p002']);
+  assert.equal(streamer.liveBytes(), 10 * MB);
+  assert.equal(host.log.unloads, 3);
+
+  // Scrubbed forward again: the pieces come back.
+  for (const id of ['p003', 'p004', 'p005']) streamer.setHidden(id, false);
+  streamer.update();
+  await streamer.whenIdle();
+  assert.equal(host.live.size, 5);
+  assert.equal(host.log.loads, 8);
+  assert.equal(streamer.stats().failed, 0);
+});
+
+test('a piece hidden while it is still loading is disposed on arrival', async () => {
+  const host = fakeHost({ bytesFor: () => 5 * MB, delay: 5 });
+  const streamer = new PieceStreamer({ profile: QUALITY_TIERS.desktop, ...host });
+  for (const p of grid(2)) streamer.add(p.id, p.position);
+  streamer.update([{ x: 0, y: 0, z: 0 }]);
+  streamer.setHidden('p002', true);
+  streamer.update();
+  await streamer.whenIdle();
+  assert.deepEqual([...host.live.keys()], ['p001']);
+  assert.equal(streamer.isLoaded('p002'), false);
+});
+
+test('every tier decodes textures one or two at a time', () => {
+  assert.equal(QUALITY_TIERS.desktop.maxConcurrentDecodes, 2);
+  assert.equal(QUALITY_TIERS.mobile.maxConcurrentDecodes, 1);
+  assert.equal(QUALITY_TIERS.lowEndMobile.maxConcurrentDecodes, 1);
+});
+
+// Projects a point for a camera at target + dir * distance looking at target (world up = +y).
+function projectNdc(p, target, dir, distance, fovDeg, aspect) {
+  const cam = { x: target.x + dir.x * distance, y: target.y + dir.y * distance, z: target.z + dir.z * distance };
+  const f = { x: -dir.x, y: -dir.y, z: -dir.z };
+  let r = { x: f.y * 0 - f.z * 1, y: f.z * 0 - f.x * 0, z: f.x * 1 - f.y * 0 };
+  const rl = Math.hypot(r.x, r.y, r.z);
+  r = { x: r.x / rl, y: r.y / rl, z: r.z / rl };
+  const u = { x: r.y * f.z - r.z * f.y, y: r.z * f.x - r.x * f.z, z: r.x * f.y - r.y * f.x };
+  const v = { x: p.x - cam.x, y: p.y - cam.y, z: p.z - cam.z };
+  const depth = v.x * f.x + v.y * f.y + v.z * f.z;
+  const t = Math.tan((fovDeg * Math.PI) / 360);
+  return { x: (v.x * r.x + v.y * r.y + v.z * r.z) / (depth * t * aspect), y: (v.x * u.x + v.y * u.y + v.z * u.z) / (depth * t) };
+}
+
+test('fitting the orbit camera to the built boxes keeps every corner inside the frame, centred', () => {
+  // An L of five 25 m chambers, 15 m tall, like the citadel's first five.
+  const cells = [[0, 0], [0, 28], [0, 56], [28, 0], [56, 0]];
+  const points = [];
+  for (const [x, z] of cells) for (const dx of [-12.5, 12.5]) for (const dz of [-12.5, 12.5]) for (const y of [0, 15]) points.push({ x: x + dx, y, z: z + dz });
+  const len = Math.hypot(-56, 42.5, -56);
+  const dir = { x: -56 / len, y: 42.5 / len, z: -56 / len };
+  for (const aspect of [0.9, 1.65]) {
+    const fit = fitOrbitToPoints({ points, target: { x: 28, y: 5.5, z: 28 }, dir, fovDeg: 36, aspect, margin: 0.06 });
+    let minX = Infinity; let maxX = -Infinity; let minY = Infinity; let maxY = -Infinity;
+    for (const p of points) {
+      const n = projectNdc(p, fit.target, dir, fit.distance, 36, aspect);
+      minX = Math.min(minX, n.x); maxX = Math.max(maxX, n.x); minY = Math.min(minY, n.y); maxY = Math.max(maxY, n.y);
+    }
+    assert.ok(minX >= -0.95 && maxX <= 0.95 && minY >= -0.95 && maxY <= 0.95, `aspect ${aspect}: x ${minX.toFixed(2)}..${maxX.toFixed(2)} y ${minY.toFixed(2)}..${maxY.toFixed(2)}`);
+    assert.ok(Math.max(maxX - minX, maxY - minY) >= 1.6, `aspect ${aspect}: the subject fills the frame (${(maxX - minX).toFixed(2)} x ${(maxY - minY).toFixed(2)})`);
+    assert.ok(Math.abs(minX + maxX) < 0.1, `aspect ${aspect}: centred horizontally (${minX.toFixed(2)}..${maxX.toFixed(2)})`);
+  }
 });

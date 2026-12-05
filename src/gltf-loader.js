@@ -12,8 +12,25 @@ import {
   readGlbChunks,
 } from './gltf-policy.js';
 import { capTextureSize, estimateTextureBytes } from './piece-budget.js';
+import { createCappedTextureLoader, createLimiter, dataUriBytes } from './texture-decode.js';
 
-const gltfLoader = typeof THREE.GLTFLoader === 'function' ? new THREE.GLTFLoader() : null;
+const GLTFLoaderClass = typeof THREE.GLTFLoader === 'function' ? THREE.GLTFLoader : null;
+const gltfLoader = GLTFLoaderClass ? new GLTFLoaderClass() : null;
+
+// One queue for every texture decode on the page, so two pieces loading together cannot double
+// the decode spike. Its width comes from the device tier (see maxConcurrentDecodes).
+const decodeLimiter = createLimiter(1);
+
+// A response that stops arriving must not hold a load slot forever. `deadlineMs` bounds the whole
+// request (headers and body); `idleMs` bounds the wait for each next chunk of the body.
+export const FETCH_TIMEOUTS = Object.freeze({ deadlineMs: 90000, idleMs: 20000 });
+
+export class FetchTimeoutError extends Error {
+  constructor(href, why) {
+    super(`${href}: ${why}`);
+    this.name = 'TimeoutError';
+  }
+}
 
 function pageUrl() {
   return typeof location !== 'undefined' && location.href ? location.href : undefined;
@@ -31,51 +48,140 @@ function resolvePieceUrl(url) {
   return { href: resolved.href, base: resolved.href };
 }
 
-async function fetchCapped(href, maxBytes) {
-  const res = await fetch(href, { credentials: 'same-origin' });
-  if (!res.ok) throw new Error(`HTTP ${res.status} for ${href}`);
-  const page = pageUrl();
-  if (page && res.url && new URL(res.url).origin !== new URL(page).origin) {
-    throw new GltfPolicyError('piece url redirected to another origin');
-  }
-  if (!res.body || typeof res.body.getReader !== 'function') {
-    const buf = new Uint8Array(await res.arrayBuffer());
-    if (buf.byteLength > maxBytes) throw new GltfPolicyError(`piece is larger than ${maxBytes} bytes`);
-    return buf;
-  }
-  const reader = res.body.getReader();
-  const chunks = [];
-  let total = 0;
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    total += value.byteLength;
-    if (total > maxBytes) {
-      try { await reader.cancel(); } catch { /* already closed */ }
-      throw new GltfPolicyError(`piece is larger than ${maxBytes} bytes`);
+// Fetches `href` with a byte cap and the deadlines above. Rejects with GltfPolicyError when the body
+// is too large or redirected off this origin, and with FetchTimeoutError when it stalls.
+export async function fetchCapped(href, maxBytes, { deadlineMs = FETCH_TIMEOUTS.deadlineMs, idleMs = FETCH_TIMEOUTS.idleMs } = {}) {
+  const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+  let timedOut = null;
+  let rejectStall;
+  const stalled = new Promise((_, reject) => { rejectStall = reject; });
+  stalled.catch(() => {});
+  const fire = (why) => {
+    if (timedOut) return;
+    timedOut = new FetchTimeoutError(href, why);
+    rejectStall(timedOut);
+    try { ctrl?.abort(timedOut); } catch { /* already aborted */ }
+  };
+  const deadline = Number.isFinite(deadlineMs) && deadlineMs > 0
+    ? setTimeout(() => fire(`no complete response within ${deadlineMs} ms`), deadlineMs)
+    : null;
+  let idle = null;
+  const poke = () => {
+    if (!Number.isFinite(idleMs) || idleMs <= 0) return;
+    clearTimeout(idle);
+    idle = setTimeout(() => fire(`no data for ${idleMs} ms`), idleMs);
+  };
+  let reader = null;
+  try {
+    poke();
+    const res = await Promise.race([fetch(href, { credentials: 'same-origin', signal: ctrl?.signal }), stalled]);
+    if (!res.ok) throw new Error(`HTTP ${res.status} for ${href}`);
+    const page = pageUrl();
+    if (page && res.url && new URL(res.url).origin !== new URL(page).origin) {
+      throw new GltfPolicyError('piece url redirected to another origin');
     }
-    chunks.push(value);
+    if (!res.body || typeof res.body.getReader !== 'function') {
+      const buf = new Uint8Array(await Promise.race([res.arrayBuffer(), stalled]));
+      if (buf.byteLength > maxBytes) throw new GltfPolicyError(`piece is larger than ${maxBytes} bytes`);
+      return buf;
+    }
+    reader = res.body.getReader();
+    const chunks = [];
+    let total = 0;
+    for (;;) {
+      poke();
+      const { done, value } = await Promise.race([reader.read(), stalled]);
+      if (done) break;
+      total += value.byteLength;
+      if (total > maxBytes) {
+        try { await reader.cancel(); } catch { /* already closed */ }
+        throw new GltfPolicyError(`piece is larger than ${maxBytes} bytes`);
+      }
+      chunks.push(value);
+    }
+    const out = new Uint8Array(total);
+    let off = 0;
+    for (const c of chunks) {
+      out.set(c, off);
+      off += c.byteLength;
+    }
+    return out;
+  } catch (err) {
+    if (timedOut) {
+      reader?.cancel().catch(() => {});
+      throw timedOut;
+    }
+    throw err;
+  } finally {
+    clearTimeout(deadline);
+    clearTimeout(idle);
   }
-  const out = new Uint8Array(total);
-  let off = 0;
-  for (const c of chunks) {
-    out.set(c, off);
-    off += c.byteLength;
-  }
-  return out;
+}
+
+// Returns the bytes of an image a piece refers to, for the capped texture decoder:
+//   data: URIs     decoded in place (byte-capped)
+//   blob: URLs     made by GLTFLoader from the piece's own, already checked, buffer views
+//   relative files fetched through fetchCapped, and only from the piece's own directory
+export function makeImageFetcher({ base, limits = GLTF_LIMITS, timeouts } = {}) {
+  return async (url) => {
+    if (/^data:/i.test(url)) return dataUriBytes(url, limits.maxFileBytes);
+    if (/^blob:/i.test(url)) {
+      const res = await fetch(url);
+      const buf = new Uint8Array(await res.arrayBuffer());
+      if (buf.byteLength > limits.maxFileBytes) throw new GltfPolicyError('image is larger than the file cap');
+      return buf;
+    }
+    const page = pageUrl();
+    const anchor = base || page;
+    let resolved;
+    let root;
+    try {
+      resolved = new URL(url, anchor);
+      root = new URL('./', anchor);
+    } catch {
+      throw new GltfPolicyError(`image url cannot be resolved: ${String(url).slice(0, 120)}`);
+    }
+    const sameOrigin = resolved.origin === root.origin && (!page || resolved.origin === new URL(page).origin);
+    if (!/^https?:$/.test(resolved.protocol) || !sameOrigin || !resolved.pathname.startsWith(root.pathname)) {
+      throw new GltfPolicyError(`image url is outside the piece: ${String(url).slice(0, 120)}`);
+    }
+    return fetchCapped(resolved.href, limits.maxFileBytes, timeouts);
+  };
 }
 
 function isGlb(bytes) {
   return bytes.byteLength >= 4 && bytes[0] === 0x67 && bytes[1] === 0x6c && bytes[2] === 0x54 && bytes[3] === 0x46;
 }
 
-function parseWithThree(payload, basePath) {
+// A texture problem that refuses the whole piece (anything else just leaves that texture out, as
+// GLTFLoader always has).
+function refusesPiece(err) {
+  return err instanceof GltfPolicyError || err?.name === 'TimeoutError';
+}
+
+function parseWithThree(payload, basePath, options = {}) {
+  const limits = options.limits ?? GLTF_LIMITS;
+  const problems = [];
+  if (Number.isFinite(options.decodeConcurrency)) decodeLimiter.setConcurrency(options.decodeConcurrency);
+  const textureLoader = createCappedTextureLoader({
+    maxTextureSize: options.maxTextureSize ?? Infinity,
+    limits,
+    limiter: decodeLimiter,
+    fetchBytes: makeImageFetcher({ base: options.pieceUrl || basePath || undefined, limits, timeouts: options.fetchTimeouts }),
+    onError: (err) => { if (refusesPiece(err)) problems.push(err); },
+  });
+  const loader = new GLTFLoaderClass();
+  // Every image of the piece goes through the capped decoder instead of GLTFLoader's own loader.
+  loader.register((parser) => {
+    parser.textureLoader = textureLoader;
+    return { name: 'LOOPFUNDER_capped_textures' };
+  });
   return new Promise((resolve, reject) => {
     try {
-      gltfLoader.parse(
+      loader.parse(
         payload,
         basePath,
-        (gltf) => resolve(gltf.scene || new THREE.Group()),
+        (gltf) => resolve({ scene: gltf.scene || new THREE.Group(), problems }),
         (err) => reject(err instanceof Error ? err : new Error(String(err?.message ?? err))),
       );
     } catch (err) {
@@ -211,8 +317,11 @@ export function disposeModel(root) {
 }
 
 async function buildChecked(payload, basePath, options) {
-  const root = await parseWithThree(payload, basePath);
+  const { scene: root, problems } = await parseWithThree(payload, basePath, options);
   try {
+    if (problems.length) throw problems[0] instanceof GltfPolicyError ? problems[0] : new GltfPolicyError(`texture refused: ${problems[0].message}`);
+    // Images are already decoded at the cap; this clamps anisotropy and is a backstop for any
+    // image that reached the scene some other way.
     capModelTextures(root, options);
   } catch (err) {
     disposeModel(root);
@@ -406,12 +515,12 @@ async function buildPiece(payload, basePath, options) {
 }
 
 // Fetches one piece, checks it against the untrusted-input policy, and builds it for the scene.
-// options: { maxTextureSize, maxAnisotropy, limits }. Rejects (never throws synchronously) when the
+// options: { maxTextureSize, maxAnisotropy, decodeConcurrency, fetchTimeouts, limits }. Rejects (never throws synchronously) when the
 // piece is refused or malformed, so one bad piece cannot take the rest of the scene down.
 export async function loadPartModel(url, options = {}) {
   const limits = options.limits ?? GLTF_LIMITS;
   const { href, base } = resolvePieceUrl(url);
-  const bytes = await fetchCapped(href, limits.maxFileBytes);
+  const bytes = await fetchCapped(href, limits.maxFileBytes, options.fetchTimeouts);
   const basePath = href.slice(0, href.lastIndexOf('/') + 1);
   let payload;
   if (isGlb(bytes)) {
@@ -422,7 +531,7 @@ export async function loadPartModel(url, options = {}) {
     payload = new TextDecoder().decode(bytes);
     parseAndCheckGltfText(payload, { limits, baseUrl: base });
   }
-  const root = await buildPiece(payload, basePath, options);
+  const root = await buildPiece(payload, basePath, { ...options, pieceUrl: href });
   root.userData.gpu = measureModelBytes(root);
   return root;
 }
