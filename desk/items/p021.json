@@ -58,7 +58,7 @@
       "min_off_axis_area_share": 0.15,
       "min_distinct_normals": 18,
       "max_texture_dim": 1024,
-      "max_files": 2,
+      "max_files": 3,
       "max_bytes": 2097152,
       "min_distance": 0.05
     }
