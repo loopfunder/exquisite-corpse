@@ -55,5 +55,5 @@
 
   <!-- Footer -->
   <text x="12" y="168" font-family="ui-monospace,monospace" font-size="7.5" fill="#5e564a">CHAMBER P005 · PORTAL 5 → 6</text>
-  <text x="228" y="168" text-anchor="end" font-family="ui-monospace,monospace" font-size="7.5" font-weight="600" fill="#2c6e5a">OPEN</text>
+  <text x="228" y="168" text-anchor="end" font-family="ui-monospace,monospace" font-size="7.5" font-weight="600" fill="#2c6e5a">BUILT</text>
 </svg>
