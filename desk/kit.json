@@ -6,6 +6,11 @@
   "stage": "tower-part",
   "registry": "build-parts-index.mjs",
   "slotKind": "bundle",
+  "bundleFiles": [
+    "build.py",
+    "part.gltf",
+    "part.json"
+  ],
   "probeFile": "part.json",
   "seedIds": [],
   "specs": true,

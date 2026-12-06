@@ -41,5 +41,8 @@
   "used_extensions": [
     "KHR_materials_clearcoat",
     "KHR_materials_emissive_strength"
+  ],
+  "companion_files": [
+    "build.py"
   ]
 }
