@@ -1,16 +1,16 @@
 {
   "version": 1,
-  "project": "towers-blender",
+  "project": "exquisite-corpse",
   "generated_by": "tools/registry/build-parts-index.mjs",
   "counts": {
     "total": 30,
-    "built": 3,
-    "open": 27,
+    "built": 5,
+    "open": 25,
     "city_plots_total": 120
   },
   "credits": [
     {
-      "handle": "~neon-corpse-hero",
+      "handle": "~vault-weaver",
       "towers": [
         {
           "id": "p001",
@@ -23,6 +23,19 @@
         {
           "id": "p003",
           "title": "Brutalist Botanical Conservatory"
+        }
+      ]
+    },
+    {
+      "handle": "~corridor-artisan",
+      "towers": [
+        {
+          "id": "p004",
+          "title": "Alchemist Glassworks Foundry"
+        },
+        {
+          "id": "p005",
+          "title": "Cathedral of Sunken Bells"
         }
       ]
     }
@@ -91,7 +104,7 @@
       "points": 5,
       "family": "tide-gauge",
       "built": true,
-      "builder": "~neon-corpse-hero",
+      "builder": "~vault-weaver",
       "arrivedAt": "2026-12-02T11:00:00Z",
       "plot_center": [
         -105,
@@ -118,7 +131,7 @@
           14.5
         ]
       },
-      "preview": "thumbs/slot-p001.svg",
+      "preview": "shots/parts/p001.jpg",
       "detail": {
         "summary": "A vaulted brass-and-slate celestial clockroom with rotating armillary rings, dark oak shelving, and twin arched stone portals at Z = -14.5 m and Z = +14.5 m.",
         "tier": "starter",
@@ -187,7 +200,7 @@
       "points": 5,
       "family": "tide-gauge",
       "built": true,
-      "builder": "~neon-corpse-hero",
+      "builder": "~vault-weaver",
       "arrivedAt": "2026-12-02T11:10:00Z",
       "plot_center": [
         -63,
@@ -214,7 +227,7 @@
           14.5
         ]
       },
-      "preview": "thumbs/slot-p002.svg",
+      "preview": "shots/parts/p002.jpg",
       "detail": {
         "summary": "Flooded dark-granite subway concourse with tarnished brass turnstiles, tiled ribs, warm tungsten sconces, and aligned front/back tunnel portals.",
         "tier": "starter",
@@ -283,7 +296,7 @@
       "points": 5,
       "family": "tide-gauge",
       "built": true,
-      "builder": "~neon-corpse-hero",
+      "builder": "~vault-weaver",
       "arrivedAt": "2026-12-02T11:20:00Z",
       "plot_center": [
         -21,
@@ -310,7 +323,7 @@
           14.5
         ]
       },
-      "preview": "thumbs/slot-p003.svg",
+      "preview": "shots/parts/p003.jpg",
       "detail": {
         "summary": "Board-formed concrete ribs arching over terraced iron planters, deep emerald fern beds, and rain-streaked skylights framing the central sightline.",
         "tier": "starter",
@@ -378,8 +391,8 @@
       "tier": "starter",
       "points": 5,
       "family": "tide-gauge",
-      "built": false,
-      "builder": null,
+      "built": true,
+      "builder": "~corridor-artisan",
       "arrivedAt": null,
       "plot_center": [
         21,
@@ -406,7 +419,7 @@
           14.5
         ]
       },
-      "preview": "thumbs/slot-p004.svg",
+      "preview": "shots/parts/p004.jpg",
       "detail": {
         "summary": "Brick-and-cast-iron kiln gallery with hand-blown amber retorts, soot-patinated copper flues, and a glowing forge hearth along the central walkway.",
         "tier": "starter",
@@ -422,8 +435,50 @@
           "2,500–65,000 triangles, grounded at Y = 0.0 m, Modal L4 Cycles jury verified"
         ]
       },
-      "part": null,
-      "geometry": null
+      "part": {
+        "gltfUrl": "parts/p004/part.gltf",
+        "metaUrl": "parts/p004/part.json",
+        "title": "Alchemist Glassworks Foundry",
+        "note": "Brick-and-basalt glassworks furnace vault with glowing amber annealing kilns, sweeping copper alembic piping, cantilevered wrought-iron catwalks, blown-amber glass retorts, and twin arched portals.",
+        "licence": "CC-BY-4.0",
+        "tool": "Blender",
+        "tool_version": "5.3.0",
+        "bundle_sha256": "96afde38711b4f77de1a9a1fa186330c52754d01cb09b1b47475bb49c7c2c7d7",
+        "total_bytes": 2052731
+      },
+      "geometry": {
+        "triangles": 26992,
+        "vertices": 37056,
+        "parts": 27,
+        "materials": 6,
+        "textures": 12,
+        "height_m": 21.86,
+        "surface_area_m2": 17115.56,
+        "degenerate_triangles": 0,
+        "degenerate_ratio": 0,
+        "off_axis_area_share": 0.18,
+        "distinct_normals": 582,
+        "total_bytes": 2052731,
+        "file_count": 2,
+        "bounds": {
+          "min": [
+            -13.824999809265137,
+            0,
+            -14.460000038146973
+          ],
+          "max": [
+            13.824999809265137,
+            21.860000610351562,
+            14.460000038146973
+          ],
+          "extent": [
+            27.649999618530273,
+            21.860000610351562,
+            28.920000076293945
+          ]
+        },
+        "fingerprint_hash": "b927739bfd491c98f1df49a33c8be26fcc0c9edecc127872c40646a92f58f787"
+      }
     },
     {
       "id": "p005",
@@ -432,8 +487,8 @@
       "tier": "starter",
       "points": 5,
       "family": "tide-gauge",
-      "built": false,
-      "builder": null,
+      "built": true,
+      "builder": "~corridor-artisan",
       "arrivedAt": null,
       "plot_center": [
         63,
@@ -460,7 +515,7 @@
           14.5
         ]
       },
-      "preview": "thumbs/slot-p005.svg",
+      "preview": "shots/parts/p005.jpg",
       "detail": {
         "summary": "Vaulted weathered-limestone nave hung with patinated bronze bells, heavy timber trusses, and raking clerestory light down the axis.",
         "tier": "starter",
@@ -476,8 +531,50 @@
           "2,500–65,000 triangles, grounded at Y = 0.0 m, Modal L4 Cycles jury verified"
         ]
       },
-      "part": null,
-      "geometry": null
+      "part": {
+        "gltfUrl": "parts/p005/part.gltf",
+        "metaUrl": "parts/p005/part.json",
+        "title": "Cathedral of Sunken Bells",
+        "note": "Ribbed weathered-limestone Gothic nave with suspended patinated bronze bells on oiled oak trusses, sunken bells in flooded reflective stone channels, rose windows, and twin arched portals.",
+        "licence": "CC-BY-4.0",
+        "tool": "Blender",
+        "tool_version": "5.3.0",
+        "bundle_sha256": "da0e7ae98f6b11781a289d89a0a6fced759085bc2b67b33ddcee25e22f316428",
+        "total_bytes": 1805469
+      },
+      "geometry": {
+        "triangles": 22716,
+        "vertices": 31373,
+        "parts": 20,
+        "materials": 6,
+        "textures": 12,
+        "height_m": 21.92,
+        "surface_area_m2": 14469.95,
+        "degenerate_triangles": 0,
+        "degenerate_ratio": 0,
+        "off_axis_area_share": 0.2021,
+        "distinct_normals": 1125,
+        "total_bytes": 1805469,
+        "file_count": 2,
+        "bounds": {
+          "min": [
+            -13.959999084472656,
+            0,
+            -14.420000076293945
+          ],
+          "max": [
+            13.959999084472656,
+            21.924999237060547,
+            14.420000076293945
+          ],
+          "extent": [
+            27.919998168945312,
+            21.924999237060547,
+            28.84000015258789
+          ]
+        },
+        "fingerprint_hash": "71cdaa0500a497c19cb751fed0377be5d1cfe8957974dbbe56baaa0327b82d35"
+      }
     },
     {
       "id": "p006",
