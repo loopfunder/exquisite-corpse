@@ -388,7 +388,7 @@ async function init() {
   const res = await fetch('./parts/index.json');
   indexData = await res.json();
   const builtDepth = indexData.counts.built * 29;
-  statsEl.textContent = `${indexData.counts.built} stitched chambers (${builtDepth} m corridor) · ${indexData.counts.open} open portal slots · ${indexData.counts.total} chambers in wave 1`;
+  statsEl.textContent = `${indexData.counts.built} stitched chambers (${builtDepth} m corridor) · ${indexData.counts.open} open portal slots · ${indexData.counts.total} chambers in the first set`;
   renderRoomButtons();
   renderList();
   renderCredits();
