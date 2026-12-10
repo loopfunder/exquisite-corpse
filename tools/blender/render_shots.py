@@ -1,4 +1,4 @@
-"""Headless Blender 5.3 Cycles (Metal GPU) architectural renderer for City of Towers in Blender.
+"""Headless Blender 5.3 Cycles (Metal GPU) architectural renderer for The Infinite Exquisite Corpse.
 
 Imports the actual embedded glTF bundles under parts/<id>/part.gltf and renders:
   - shots/parts/<id>.jpg   (960x720 studio architectural portrait per seed tower)

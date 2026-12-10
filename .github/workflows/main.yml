@@ -1,4 +1,4 @@
-# Managed by the shared desk kit (strict bundle publish allowlist for towers-blender).
+# Managed by the shared desk kit (strict bundle publish allowlist for exquisite-corpse).
 name: main
 
 on:
@@ -40,7 +40,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p _site/parts
-          cp -R index.html src vendor LICENSE LICENSE-ASSETS CONTRIBUTING.md MIGRATION.md docs use.txt _site/
+          cp -R index.html src vendor LICENSE LICENSE-ASSETS CONTRIBUTING.md docs use.txt _site/
           cp parts/index.json _site/parts/index.json
           for dir in parts/p*; do
             if [ -d "$dir" ]; then

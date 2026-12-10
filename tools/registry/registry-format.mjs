@@ -1,4 +1,4 @@
-// Project-owned registry formatter for City of Towers in Blender.
+// Project-owned registry formatter for The Infinite Exquisite Corpse.
 import { createHash } from 'node:crypto';
 import { existsSync, lstatSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';

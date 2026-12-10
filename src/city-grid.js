@@ -1,4 +1,4 @@
-// Shared City of Towers grid layout (matches live city-of-towers: 30 m plots, 12 m avenues, 12 x 10 grid).
+// Shared The Infinite Exquisite Corpse slot layout (30 m footprints, 12 m corridors, 12 x 10 grid).
 export const PLOT_SIZE = 30;
 export const STREET = 12;
 export const PITCH = PLOT_SIZE + STREET;
@@ -37,7 +37,7 @@ export function gridBounds() {
   return { minX: -halfW, maxX: halfW, minZ: -halfD, maxZ: halfD };
 }
 
-// Historic City of Towers (box edition) contributors whose credit carries over to both cities (see MIGRATION.md).
+// Founding grid credits preserved for The Infinite Exquisite Corpse.
 export const BOX_CITY_CREDITS = Object.freeze([
   { handle: '@msanchezgrice', plots: ['p001', 'p002', 'p003', 'p004', 'p005', 'p006', 'p007', 'p008', 'p010', 'p011'], role: 'Founding city steward and early box-city towers' },
   { handle: '~sol-builder', plots: ['p014', 'p015', 'p025', 'p034', 'p038'], role: 'Lantern Loom, Beacon of the Blue Stair, Brass Hinge, Stacklight Library, Night Atlas Theatre' },
