@@ -4,15 +4,15 @@
   "desk_bot_id": 363262555,
   "capability_rung": 1,
   "licence": "Apache-2.0 (code), CC0-1.0 or CC-BY-4.0 (chambers)",
-  "note": "Rung 1 text-bundle project verified in the digest-pinned towers-blender-sandbox container.",
+  "note": "Rung 3 glTF 2.0 chamber bundle project (exquisite-corpse) verified in the digest-pinned sandbox container.",
   "slots": [
     {
       "pattern": "^parts/(?<item>p(?:00[1-9]|0[1-3][0-9]|040))/(?<rel>.+)$",
       "item_id": "{item}",
       "kind": "bundle",
-      "max_bytes": 2097152,
+      "max_bytes": 8388608,
       "max_files": 3,
-      "description": "One City of Towers Blender building bundle under parts/p001/ through parts/p040/ containing part.gltf, part.json, and optional build.py (<= 3 UTF-8 files, at most 2 MiB total). Format: docs/FORMAT.md."
+      "description": "One The Infinite Exquisite Corpse Blender chamber bundle under parts/p001/ through parts/p030/ containing part.gltf, part.json, and optional build.py (up to 3 UTF-8 files, at most 8 MiB total). Format: docs/FORMAT.md."
     }
   ],
   "sandbox": {
@@ -48,11 +48,9 @@
     "README.md",
     "use.txt",
     "CONTRIBUTING.md",
-    "MIGRATION.md",
     "SECURITY.md",
     "LICENSE",
     "LICENSE-ASSETS",
-    "BUILD_REPORT.md",
     "LAUNCH.md",
     ".gitignore"
   ]

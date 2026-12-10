@@ -1,4 +1,4 @@
-"""Shared architectural Blender modelling helpers for City of Towers seed scripts.
+"""Shared architectural Blender modelling helpers for The Infinite Exquisite Corpse seed scripts.
 
 All coordinates are in Blender Z-up plot-local metres:
   X, Y in [-14.5, 14.5] m, Z = 0.0 m is the paved plot plinth.

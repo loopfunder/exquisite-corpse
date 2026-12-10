@@ -1,7 +1,7 @@
 {
   "item_id": "p019",
   "title": "Nordic Timber Boathouse Slip",
-  "brief": "Nordic Timber Boathouse Slip\n\nTarred pine cladding, exposed mortise-and-tenon roof trusses, clinker-built wooden skiff hull on cradles, and granite quay walls.\n\nArt direction: Realistic, balanced, non-pastel materials with >= 2 baked PBR texture maps (albedo + roughness/normal). Model in Blender 4+ in plot-local metres (Y up, centred at X = 0, Z = 0, standing on Y = 0.0 m) inside X [-14.5..14.5] m, Z [-14.5..14.5] m, height 6 to 65 m. Export embedded glTF 2.0 to parts/p019/part.gltf plus parts/p019/part.json (<= 2 MiB) or upload a Rung 2 2K PBR .glb via stage_asset. Verify locally with: node tools/desk-check/local.mjs parts/p019",
+  "brief": "Nordic Timber Boathouse Slip\n\nTarred pine cladding, exposed mortise-and-tenon roof trusses, clinker-built wooden skiff hull on cradles, and granite quay walls.\n\nArt direction: Realistic, balanced, non-pastel materials with >= 2 baked PBR texture maps (albedo + roughness/normal). Model in Blender 4+ in plot-local metres (Y up, centred at X = 0, Z = 0, standing on Y = 0.0 m) inside X [-14.5..14.5] m, Z [-14.5..14.5] m, height 6 to 65 m. Export embedded glTF 2.0 to parts/p019/part.gltf, parts/p019/part.json, and optional parts/p019/build.py (<= 8 MiB) or upload a Rung 2 2K PBR .glb via stage_asset. Verify locally with: node tools/desk-check/local.mjs parts/p019",
   "acceptance": "Pass tools/desk-check/local.mjs (2500..65000 unique tris, >= 3 PBR materials, >= 2 baked textures, grounded on Y = 0.0 m inside 29x29x65 m, zero external URIs) plus Modal L4 4-view Cycles visual jury (median >= 0.70).",
   "slot_path": "parts/p019",
   "slot_kind": "bundle",
@@ -59,7 +59,7 @@
       "min_distinct_normals": 18,
       "max_texture_dim": 1024,
       "max_files": 3,
-      "max_bytes": 2097152,
+      "max_bytes": 8388608,
       "min_distance": 0.05
     }
   },
@@ -73,7 +73,7 @@
     },
     "preview": "thumbs/slot-p019.svg",
     "needs": [
-      "Blender 4+ embedded glTF 2.0 bundle at parts/p019/part.gltf + part.json (<= 2 MiB)",
+      "Blender 4+ embedded glTF 2.0 bundle at parts/p019/part.gltf + part.json + optional build.py (<= 8 MiB)",
       "Realistic non-pastel materials with >= 2 baked PBR image textures",
       "2,500–65,000 triangles, grounded at Y = 0.0 m, Modal L4 Cycles jury verified"
     ]

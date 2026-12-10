@@ -1,4 +1,4 @@
-// Pure-Node deterministic verifier for City of Towers in Blender (Rung 1 embedded glTF 2.0 bundles).
+// Pure-Node deterministic verifier for The Infinite Exquisite Corpse (glTF 2.0 bundles).
 // Reuses the hardened orchard-parts geometry engine (1 mm weld deduplication, triangle-island connectivity,
 // strict JSON, single-scene graph, structural URI check) adapted for 30 x 30 m city plots and tier height bands.
 import { existsSync, lstatSync, readdirSync, readFileSync } from 'node:fs';
@@ -8,7 +8,7 @@ import { parseStrictJson } from './lib/strict-json.mjs';
 
 export const STAGE = 'tower-part';
 export const MAX_BUNDLE_FILES = 3;
-export const MAX_BUNDLE_BYTES = 2 * 1024 * 1024; // 2 MiB
+export const MAX_BUNDLE_BYTES = 8 * 1024 * 1024; // 8 MiB
 export const MAX_BUILD_PY_BYTES = 65536;
 export const ALLOWED_BUNDLE_FILES = new Set(['build.py', 'part.gltf', 'part.json']);
 export const ALLOWED_LICENCES = new Set(['CC0-1.0', 'CC-BY-4.0']);
