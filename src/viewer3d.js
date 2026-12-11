@@ -1,6 +1,7 @@
 // Interactive Three.js portal-to-portal architectural corridor viewer for The Infinite Exquisite Corpse.
 // Stitches chambers end-to-end along -Z with calibrated portal junction frames, PMREM vault reflections,
 // warm amber archway sconce lighting, receding wireframe future portals, and automated rail flythrough.
+import { buildScenery } from './scenery.js';
 import * as THREE from '../vendor/three.mjs';
 import { disposeModel, loadPartModel } from './gltf-loader.js';
 import { createLightPool } from './light-pool.js';
@@ -8,7 +9,7 @@ import { PieceStreamer, fogDensityForDistance, framingScale, profileFromEnvironm
 import { createPlateOverlay } from './plate-layout.js';
 
 export const CHAMBER_PITCH = 29.0;
-const BASE_FOG_DENSITY = 0.0068;
+const BASE_FOG_DENSITY = 0.011;
 const BASE_EXPOSURE = 1.14;
 const OVERVIEW_MAX_CHAMBERS = 6;
 export const CHAMBER_COUNT = 30;
@@ -37,6 +38,11 @@ export function chamberCenter(id) {
     index: n - 1,
     number: n,
   };
+}
+
+// Pass beside the 2.6 m pedestal and below the wide brass wheels.
+export function observatoryPass() {
+  return [[3.2,3.3,8.5],[5.3,2.28,4.45],[5.5,2.12,0],[5.2,2.3,-4.5],[3.1,3.45,-9]];
 }
 
 function createVaultEnvironment(renderer) {
@@ -160,8 +166,8 @@ function buildOpenSlotWireframe(item, centerZ, selected) {
 
 export function createCorridorViewer({ container, plateLayer, onSelect, onModeChange, onPlayChange, onChamberPass }) {
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x0d0f14);
-  scene.fog = new THREE.FogExp2(0x0d0f14, BASE_FOG_DENSITY);
+  scene.background = new THREE.Color(0x123041);
+  scene.fog = new THREE.FogExp2(0x123041, BASE_FOG_DENSITY);
 
   // Device caps: pixel ratio, shadow map, texture size and how many pieces may be resident at once.
   const profile = profileFromEnvironment(window);
@@ -196,7 +202,7 @@ export function createCorridorViewer({ container, plateLayer, onSelect, onModeCh
   keyLight.shadow.bias = -0.0004;
   scene.add(keyLight);
 
-  const rimLight = new THREE.DirectionalLight(0x6e95c4, 0.65);
+  const rimLight = new THREE.DirectionalLight(0x74dffc, 1.32);
   rimLight.position.set(-48, 34, -90);
   scene.add(rimLight);
 
@@ -299,6 +305,7 @@ export function createCorridorViewer({ container, plateLayer, onSelect, onModeCh
       return;
     }
     const maxIdx = Math.max(...builtIndices);
+    junctionGroup.add(buildScenery(maxIdx + 1, CHAMBER_PITCH));
     const seen = new Set();
     for (let i = 0; i <= maxIdx; i++) {
       const entryZ = -(i * CHAMBER_PITCH) + CHAMBER_PITCH * 0.5;
@@ -491,13 +498,19 @@ export function createCorridorViewer({ container, plateLayer, onSelect, onModeCh
       lookPts.push(new THREE.Vector3(0.0, 4.5, cz - 4.0));
 
       // Inside chamber: gently offset around Room 1's central armillary pedestal so we frame it cleanly
-      const midX = i === 0 ? 2.55 : (i % 2 === 1 ? -0.45 : 0.45);
-      const midY = i === 0 ? 3.85 : i === 1 ? 3.65 : 4.05;
-      posPts.push(new THREE.Vector3(midX, midY, cz + 2.5));
-      lookPts.push(new THREE.Vector3(0.0, 4.8, cz - 10.0));
-
-      posPts.push(new THREE.Vector3(midX * 0.55, midY + 0.1, cz - 5.0));
-      lookPts.push(new THREE.Vector3(0.0, 4.2, exitZ - 8.0));
+      if (i === 0) {
+        for (const [x,y,z] of observatoryPass()) {
+          posPts.push(new THREE.Vector3(x,y,z));
+          lookPts.push(new THREE.Vector3(z > 0 ? 2 : 1, z > 4 ? 6.3 : 4, z - 12));
+        }
+      } else {
+        const midX = i % 2 === 1 ? -.45 : .45;
+        const midY = i === 1 ? 3.65 : 4.05;
+        posPts.push(new THREE.Vector3(midX, midY, cz + 2.5));
+        lookPts.push(new THREE.Vector3(0, 4.8, cz - 10));
+        posPts.push(new THREE.Vector3(midX * .55, midY + .1, cz - 5));
+        lookPts.push(new THREE.Vector3(0, 4.2, exitZ - 8));
+      }
 
       // Align cleanly through exit archway
       posPts.push(new THREE.Vector3(0.0, 3.85, exitZ + 1.5));
@@ -518,7 +531,7 @@ export function createCorridorViewer({ container, plateLayer, onSelect, onModeCh
     if (!railCurve || !railLookCurve) return;
     const clamped = THREE.MathUtils.clamp(t, 0, 1);
     const p = railCurve.getPointAt(clamped);
-    const look = railLookCurve.getPointAt(clamped);
+    const look = railLookCurve.getPoint(railCurve.getUtoTmapping(clamped));
     walkPos.copy(p);
     const dir = look.clone().sub(p).normalize();
     walkYaw = Math.atan2(dir.x, dir.z);
@@ -1015,8 +1028,8 @@ export function createCorridorViewer({ container, plateLayer, onSelect, onModeCh
             flyProgress = 0;
           }
         } else {
-          // Smooth ~4.2 m/s glide through connected chambers
-          const speedFraction = 4.2 / railLengthM;
+          // Smooth ~2.65 m/s glide through connected chambers
+          const speedFraction = 2.65 / railLengthM;
           flyProgress += dt * speedFraction;
           if (flyProgress >= 1) {
             flyProgress = 1;
