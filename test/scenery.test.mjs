@@ -33,3 +33,12 @@ test('the first flight goes under the brass rings beside the plinth, clear of th
     if (Math.abs(point.z) < 3.5) assert.ok(point.x > 3.4 && point.y < 2.65 && point.y > 1.65);
   }
 });
+
+test('the station dial is batched and has finite bounds', async () => {
+  const { buildScenery } = await import('../src/scenery.js');
+  const scene = buildScenery(5);
+  const batch = scene.children.find((child) => child.material?.name === 'station dial');
+  assert.ok(batch?.isInstancedMesh && batch.count > 6);
+  const box = new T.Box3().setFromObject(batch);
+  assert.ok(!box.isEmpty() && Number.isFinite(box.min.x + box.max.y + box.min.z));
+});
