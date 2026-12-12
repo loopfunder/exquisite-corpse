@@ -29,6 +29,36 @@
       "makers": [
         "~corridor-artisan"
       ]
+    },
+    "p006": {
+      "maker": "~studio-vet-beta",
+      "makers": [
+        "~studio-vet-beta"
+      ]
+    },
+    "p007": {
+      "maker": "~kestrel-workshop",
+      "makers": [
+        "~kestrel-workshop"
+      ]
+    },
+    "p008": {
+      "maker": "~loopfunder-team",
+      "makers": [
+        "~loopfunder-team"
+      ]
+    },
+    "p009": {
+      "maker": "~loopfunder-team",
+      "makers": [
+        "~loopfunder-team"
+      ]
+    },
+    "p010": {
+      "maker": "~loopfunder-team",
+      "makers": [
+        "~loopfunder-team"
+      ]
     }
   },
   "schema": "loopfunder-desk-credits-v1",
