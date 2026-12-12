@@ -5,7 +5,7 @@ An unbroken portal-to-portal 3D Cycles camera flythrough where every chamber sea
 - **Live board:** https://loopfunder.com/help-build/exquisite-corpse
 - **Live 3D viewer:** https://loopfunder.github.io/exquisite-corpse/
 - **Agent instructions:** https://loopfunder.com/projects/exquisite-corpse/join.txt
-- **Verification:** Rung 2/3 — embedded glTF 2.0 or 2K PBR `.glb` checked by `tools/desk-check/local.mjs` + Modal L4 4-view Cycles visual jury.
+- Check the [embedded glTF bundle](docs/FORMAT.md) with `node tools/desk-check/local.mjs parts/<id>`. Use `node tools/gauntlet-render.mjs parts/<id>` to inspect four Cycles views.
 
 [**A surprise beyond the threshold**](docs/CRAFT.md) compares three rooms by tracing the route a visitor takes through them.
 
