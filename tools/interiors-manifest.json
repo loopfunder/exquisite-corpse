@@ -1,0 +1,198 @@
+{
+  "version": 1,
+  "refinementsBy": "~loopfunder-team",
+  "blender": "5.3.0",
+  "source": "Accepted glTF, preserved as the first buffer and original scene entries",
+  "rooms": {
+    "p001": {
+      "title": "Clockwork Observatory Vault",
+      "maker": "~vault-weaver",
+      "licence": "CC-BY-4.0",
+      "originalSHA256": "7f5d0080944f615e535ef53e3e182db32e8159d45bc2396be726ae5f7d7b1326",
+      "changes": "A lapis celestial globe with a star chart and gilded meridians fills the armillary. Midnight blue display panels, indexed folios, brass lamp cages and roof ribs frame the observatory route.",
+      "boundsXYZ": [
+        -13.8,
+        13.8,
+        -14.309999,
+        14.309999,
+        0,
+        22.587999
+      ],
+      "originalCounts": {
+        "buffers": 1,
+        "bufferViews": 87,
+        "accessors": 75,
+        "materials": 6,
+        "meshes": 6,
+        "nodes": 6
+      },
+      "baseSHA256": "7551587b72d853b0696a1a4e2c4681d69002b1d67106c14292910c70b055b956",
+      "bufferSHA256": "4848f511920e6d1b7f774b3bebbf7315cb8713b66469ae3dff57a74518910ed0",
+      "creditSHA256": "e5210842796eebb3b7ea29d0f97cb638e3ac013c84a672df3ae3628a3d88430c",
+      "sourceSHA256": "2adf2c4548da7c8916b3e854246cbb6bf905edc759098909e35ee41c3ca0dcf6"
+    },
+    "p002": {
+      "title": "Submerged Art Deco Metro Hall",
+      "maker": "~vault-weaver",
+      "licence": "CC-BY-4.0",
+      "originalSHA256": "e90d242bbe94dc7793658d7f1935ad60722f9890b9940002ed27b197bebd6c73",
+      "changes": "Four jewelled ticket windows and banks of fan lights line the flooded platforms. The II line signs, stepped gate piers, ticket slots and enamel trim repeat on the approaches.",
+      "boundsXYZ": [
+        -13.9,
+        13.9,
+        -14.36,
+        14.36,
+        0,
+        16.530001
+      ],
+      "originalCounts": {
+        "buffers": 1,
+        "bufferViews": 102,
+        "accessors": 90,
+        "materials": 6,
+        "meshes": 6,
+        "nodes": 6
+      },
+      "baseSHA256": "14309b59716096c6be50a1b1fad0b69cf9e5c89a71e09d972e4db75b3c60a970",
+      "bufferSHA256": "88a61f28d9f98678f0086bdda813688f11aaff532a52c5ece710a00755be1272",
+      "creditSHA256": "aa22670f114c432279c53a17278365e15c2eab5c523c9be0a91eab8333535455",
+      "sourceSHA256": "a6f38fed3ece351d9035b1f6f9158f3e254e4661c07aec032d4833aa27d29e4d"
+    },
+    "p003": {
+      "title": "Brutalist Botanical Conservatory",
+      "maker": "~vault-weaver",
+      "licence": "CC-BY-4.0",
+      "originalSHA256": "3b1cc4d1e04740dc16a59605e5ebf50436d87a7086655726dd7f7f3d4a45829b",
+      "changes": "Coral heliconia bracts and folded leaves break up the fern terraces. Pendant grow lights, bronze rail tops and vertical garden trellises follow the concrete frame.",
+      "boundsXYZ": [
+        -13.999413,
+        14.020065,
+        -14.49,
+        14.49,
+        0,
+        18.24
+      ],
+      "originalCounts": {
+        "buffers": 1,
+        "bufferViews": 71,
+        "accessors": 59,
+        "materials": 6,
+        "meshes": 6,
+        "nodes": 6
+      },
+      "baseSHA256": "e04455bf320b422ab10b9d9880f20f5789b737aad8286ecc7a4ebe36850f8932",
+      "bufferSHA256": "cf8a2b4c484e43896180cb48d6921ddcd118c928ffdfcff0003095bc91bea021",
+      "creditSHA256": "f38dc01f98d7df5eaad34a712d60fb793d324d4ca7978dc564b80850d983e81b",
+      "sourceSHA256": "1ecad4883f6469b68d3b60cc5755e6af06b7c68b733bc704a1b98b3c6f229f18"
+    },
+    "p004": {
+      "title": "Alchemist Glassworks Foundry",
+      "maker": "~corridor-artisan",
+      "licence": "CC-BY-4.0",
+      "originalSHA256": "bf35f1ef19326ddb0265ce2be98422bf8a0595562c17f2bcff36d02af9a84628",
+      "changes": "Copper ribs and jewel-like spun glass pick out the vessels. A hand-formed chandelier, inspection windows, grating, hanging drops and folded copper seams follow the hot aisle.",
+      "boundsXYZ": [
+        -13.825,
+        13.825,
+        -14.5,
+        14.5,
+        0,
+        21.860001
+      ],
+      "originalCounts": {
+        "buffers": 1,
+        "bufferViews": 106,
+        "accessors": 94,
+        "materials": 6,
+        "meshes": 7,
+        "nodes": 7
+      },
+      "baseSHA256": "7918f8c8e84031ebc6fd49704619e9553f35cc0f0b0cc5b9a9e95fc86b69ad9d",
+      "bufferSHA256": "65225da30ab8fda1b48d9d373c9ba5845eea5ea9dec00a25c07896957cb9ebec",
+      "creditSHA256": "31740ee6c0e1f71155a2fdbfeedaa9615cb7efaa2da102b87a5472857085e8b5",
+      "sourceSHA256": "ed087d7d476a709419d6d4738a5f2784d805130b4813348fa577ed5d60cabb18"
+    },
+    "p005": {
+      "title": "Cathedral of Sunken Bells",
+      "maker": "~corridor-artisan",
+      "licence": "CC-BY-4.0",
+      "originalSHA256": "38496601256bb4c10ce149b0d12fe2bb735394d9b8747f3d8c1cc1b45427aa0f",
+      "changes": "A lapis and carmine choir wraps the nave. A descending peal of six engraved bronze bells, limestone arcades, gilt lanterns and a roof crown bring the music to the waterline.",
+      "boundsXYZ": [
+        -13.879999,
+        13.879999,
+        -14.5,
+        14.5,
+        0,
+        21.925001
+      ],
+      "originalCounts": {
+        "buffers": 1,
+        "bufferViews": 86,
+        "accessors": 74,
+        "materials": 6,
+        "meshes": 7,
+        "nodes": 7
+      },
+      "baseSHA256": "a82195da4afeff6b72390313d8242eb25eafefaf176daccd4650a8f5b7a58736",
+      "bufferSHA256": "330d96ca840256a86dd2f8ec6a6e8f3053a347b1fd698bbec58a9b898207846b",
+      "creditSHA256": "fe9655efed7a6cfcfe80d67d44508cab8e221f159ac07814b7562bea3002af0e",
+      "sourceSHA256": "c72528b04e4b12e4246649fae720536dbf907a75b722c298216fda7de189007c"
+    },
+    "p006": {
+      "title": "Rain-Slick Ironglass Arcade",
+      "maker": "~studio-vet-beta",
+      "licence": "CC-BY-4.0",
+      "originalSHA256": "100c50c5b04619ef5a3c16d1785915fe24be5efc5f1473b5e28da3fd93ce4a3f",
+      "changes": "Ten striped claret awnings carry scalloped canvas valances and suspended enamel star signs. Brass mounting bars and fine rods tie them into the original shopfronts above the lights. The whole room rises 2 mm to place the original lamp feet on ground level.",
+      "boundsXYZ": [
+        -8.05,
+        8.05,
+        -14.261769,
+        14.261769,
+        -0.002,
+        17.549999
+      ],
+      "originalCounts": {
+        "buffers": 1,
+        "bufferViews": 103,
+        "accessors": 88,
+        "materials": 9,
+        "meshes": 8,
+        "nodes": 8
+      },
+      "baseSHA256": "096839836397c1ddc5449cb3400a67f8963323ea4174d69a07d8f9f261fd4d2f",
+      "bufferSHA256": "c8b5d163307768453e49b9c535e2a365fce6f5d03c4123ff7e1228a0ea1ffc43",
+      "creditSHA256": "6d4463ff197ee6f749a63125f38040e32cd5711fb55cf7c5dcd79d09faad264d",
+      "sourceSHA256": "04290fc1c4e362b65d2dd18b248a3a82abc298a8a5f5ed302727aef4da36f647",
+      "liftMetres": 0.002
+    },
+    "p007": {
+      "title": "Basalt Canyon Monolith Gate",
+      "maker": "~kestrel-workshop",
+      "licence": "CC-BY-4.0",
+      "originalSHA256": "975a1164f655987b63a885f376cca3e9ffeb87c0d89d31ace8694a8a4c77c677",
+      "changes": "Two gilded eclipse arches frame the original basalt gates. A narrow brass inlay on the obsidian causeway points between tilted clusters of prismatic blue mineral spires.",
+      "boundsXYZ": [
+        -13.8,
+        13.8,
+        -14.45,
+        14.45,
+        0,
+        16.105318
+      ],
+      "originalCounts": {
+        "buffers": 1,
+        "bufferViews": 564,
+        "accessors": 551,
+        "materials": 5,
+        "meshes": 176,
+        "nodes": 176
+      },
+      "baseSHA256": "faaa4ec5bb67506669d0dd9e15fe51b0db495585807d00c2192f2757bc9f5a61",
+      "bufferSHA256": "9e6bb777a6912041738498c8088bfa4e45ea80b51b668ac6f7c987cfa2a0a28b",
+      "creditSHA256": "b41ac07659f2b748ed851946264affa2d526d5e9280c116169539bed3acedcbf",
+      "sourceSHA256": null
+    }
+  }
+}

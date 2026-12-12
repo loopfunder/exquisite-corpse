@@ -9,6 +9,7 @@
 // Maker credit comes from desk/credits.json (the Desk credit ledger), never git author history.
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
+import { stageBlenderSources } from './stage-blender-sources.mjs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { crc32, deflateRawSync, inflateRawSync } from 'node:zlib';
 import {
@@ -231,6 +232,15 @@ export async function buildRelease({
         if (existsSync(src)) copyFileSync(src, join(stage, CATALOG_DIR, id, cf));
       }
     }
+    // Ship the editable layer next to its input rooms. Keep this list
+    // explicit so no unrelated repository tools enter the download.
+    if (ids.some(id => /^p00[1-7]$/.test(id))) {
+      mkdirSync(join(stage, 'tools'), { recursive: true });
+      for (const file of ['INTERIORS.md', 'interiors-manifest.json', 'refine_interiors.py']) {
+        copyFileSync(join(root, 'tools', file), join(stage, 'tools', file));
+      }
+    }
+    stageBlenderSources(root, stage);
     const results = buildFormats({ root, outDir: stage, ids, usdz, blender, log });
     if (verify) {
       const { problems } = verifyFormats({ root, results, blender });

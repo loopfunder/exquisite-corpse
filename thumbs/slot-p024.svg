@@ -35,7 +35,7 @@
   <path d="M84,144 V94 A36,34 0 0 1 156,94 V144 Z" fill="#fffdf8" stroke="#6f3255" stroke-width="1.2"/>
 
   <!-- Theme architectural interior silhouette -->
-  
+
       <circle cx="120" cy="96" r="19" fill="none" stroke="#b86d24" stroke-width="1.2" opacity="0.85"/>
       <ellipse cx="120" cy="96" rx="19" ry="7" fill="none" stroke="#b86d24" stroke-width="1" opacity="0.75"/>
       <ellipse cx="120" cy="96" rx="7" ry="19" fill="none" stroke="#6f3255" stroke-width="0.9" opacity="0.65"/>

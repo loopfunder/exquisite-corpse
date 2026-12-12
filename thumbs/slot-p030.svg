@@ -35,7 +35,7 @@
   <path d="M84,144 V94 A36,34 0 0 1 156,94 V144 Z" fill="#fffdf8" stroke="#6f3255" stroke-width="1.2"/>
 
   <!-- Theme architectural interior silhouette -->
-  
+
     <path d="M97,142 V100 A23,20 0 0 1 143,100 V142" fill="none" stroke="#b86d24" stroke-width="1" opacity="0.65"/>
     <path d="M105,142 V106 A15,13 0 0 1 135,106 V142" fill="none" stroke="#6f3255" stroke-width="0.9" opacity="0.5"/>
 

@@ -112,7 +112,7 @@ function renderSvg(item, built = false) {
   <path d="M84,${baseY} V94 A36,34 0 0 1 156,94 V${baseY} Z" fill="#fffdf8" stroke="${pal.stroke}" stroke-width="1.2"/>
 
   <!-- Theme architectural interior silhouette -->
-  ${motif}
+${motif}
 
   <!-- Calibrated distant exit portal archway (Portal N+1) -->
   <path d="M106,${baseY} V110 A14,13 0 0 1 134,110 V${baseY} Z" fill="${pal.fill}" fill-opacity="0.7" stroke="${pal.stroke}" stroke-width="1.15"/>

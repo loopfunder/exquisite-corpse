@@ -10,8 +10,10 @@ Each open chamber slot (`p001` through `p030`, skipping already built chambers) 
 
 ## 2. Export a bundle
 
+Replace `p007` with your claimed slot in every command. The exporter writes directly to `parts/<id>/` and replaces files there.
+
 ```sh
-/opt/homebrew/bin/blender -b my_chamber.blend --disable-autoexec --python-exit-code 1 \
+blender -b my_chamber.blend --disable-autoexec --python-exit-code 1 \
   -P tools/blender/export_part.py -- \
   --slot p007 \
   --title "Clockwork Observatory Vault" \
