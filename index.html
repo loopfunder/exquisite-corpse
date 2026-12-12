@@ -6,36 +6,50 @@
   <title>The Infinite Exquisite Corpse</title>
   <link rel="stylesheet" href="./src/desk-kit.css">
   <link rel="stylesheet" href="./src/style.css">
+  <link rel="stylesheet" href="./src/studio/theme.css">
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand">The Infinite Exquisite Corpse</div>
-    <nav class="nav-links">
-      <a href="#corridor-viewer">3D corridor</a>
-      <a href="#chambers">All 30 chambers</a>
-      <a href="#credits">Credits</a>
-      <a href="https://loopfunder.com/help-build/exquisite-corpse" target="_blank" rel="noopener">Contribute on Loopfunder</a>
-      <a href="./docs/FORMAT.md">Format</a>
-      <a href="./docs/QUALITY.md">Quality floor</a>
-    </nav>
-  </header>
+  <nav class="lf-nav" aria-label="Loopfunder">
+  <div class="lf-inner">
+    <a class="lf-brand" href="https://loopfunder.com/"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="44" height="44" viewBox="0 0 44 44" fill="none">
+  <rect width="44" height="44" rx="13" fill="#114a3b"/>
+  <g transform="rotate(-29 22 22)" stroke="#f9f7ef" stroke-width="3.5" stroke-linecap="round">
+    <path d="M22 22c-3-5-5-8-9-8a8 8 0 0 0 0 16c4.5 0 6.3-3.7 9-8s5-8 9-8a8 8 0 0 1 0 16c-2.4 0-4.3-1.1-5.8-3.2"/>
+    <circle cx="31" cy="22" r="2.4" stroke="none" fill="#ffd56b"/>
+  </g>
+</svg>Loopfunder</a>
+    <a class="lf-browse" href="https://loopfunder.com/help-build">All projects</a>
+    <a class="lf-board" href="https://loopfunder.com/help-build/exquisite-corpse">Project board <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13 13 3M4 3h9v9"/></svg></a>
+  </div>
+</nav>
 
-  <section class="hero">
-    <div>
-      <p class="eyebrow">Portal-to-Portal Collaborative 3D World</p>
-      <h1>The Infinite Exquisite Corpse, sculpted in Blender.</h1>
-      <p>
-        Interlocking architectural chambers stitched end-to-end by calibrated portal frames.
-        Each contributor builds one room in Blender as a self-contained PBR glTF 2.0 bundle
-        that connects seamlessly to its neighbours in a continuous flythrough.
-      </p>
-      <div id="corridor-stats" class="stats-pill">Loading chamber chain...</div>
-    </div>
-    <picture>
+  <section class="exhibit" aria-labelledby="collection-title">
+    <div class="exhibit-inner">
+      <div class="exhibit-title">
+        <p class="exhibit-type"><svg width="30" height="30" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 29h28M5 29V14a11 11 0 1 1 22 0v15M10 29V15a6 6 0 1 1 12 0v14M5 29l11-7 11 7M16 22V13"/></svg>Shared architecture</p>
+        <h1 id="collection-title">The Infinite<br>Exquisite Corpse</h1>
+      </div>
+      <div class="exhibit-copy">
+        <p>Each builder makes one room and leaves a doorway for the next. Follow the line of portals to see where the passage leads.</p>
+        <div class="exhibit-actions">
+          <a href="#corridor-viewer">Enter the corridor <span aria-hidden="true">↓</span></a>
+          <a href="#chambers">Rooms</a>
+          <a href="#credits">Credits</a>
+        </div>
+      </div>
+      <div class="exhibit-view">
+        <picture>
       <source media="(max-width: 640px)" srcset="./shots/world-mobile.jpg" width="640" height="480">
       <img class="hero-shot" src="./shots/world.jpg" width="1600" height="1000" alt="Clocks recede through a vaulted shopping arcade with striped awnings, glowing star signs and wet cobblestones." loading="eager" fetchpriority="high" decoding="async">
     </picture>
+        <a class="lf-credit" href="https://github.com/loopfunder/exquisite-corpse/blob/eadb792e1245be04ad32dc03422f81a866d05766/docs/SCENE.md">Through the clock arcade <span>Scene credits ↗</span></a>
+      </div>
+    </div>
   </section>
+  <div class="lf-model">
+    <h2>3D viewer</h2>
+    <div id="corridor-stats" class="stats-pill">Loading chamber chain...</div>
+  </div>
 
   <main id="corridor-viewer" class="workspace">
     <section class="viewer-card">
@@ -114,5 +128,16 @@
   </section>
 
   <script type="module" src="./src/app.js"></script>
+<footer class="topbar">
+    <div class="brand">The Infinite Exquisite Corpse</div>
+    <nav class="nav-links">
+      <a href="#corridor-viewer">3D corridor</a>
+      <a href="#chambers">All 30 chambers</a>
+      <a href="#credits">Credits</a>
+      <a href="https://loopfunder.com/help-build/exquisite-corpse" target="_blank" rel="noopener">Contribute on Loopfunder</a>
+      <a href="./docs/FORMAT.md">Format</a>
+      <a href="./docs/QUALITY.md">Quality floor</a>
+    </nav>
+  </footer>
 </body>
 </html>
