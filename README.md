@@ -9,6 +9,8 @@ An unbroken portal-to-portal 3D Cycles camera flythrough where every chamber sea
 
 [**A surprise beyond the threshold**](docs/CRAFT.md) compares three rooms by tracing the route a visitor takes through them.
 
+[**Through the clock arcade**](docs/SCENE.md) · 7 models in one scene, with maker credits and original files.
+
 ## Use these chambers
 
 Each built piece is CC0-1.0 or CC-BY-4.0, given per piece; pieces under a licence other than CC0-1.0 require credit. To build with them:
